@@ -81,7 +81,6 @@ input:focus,select:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="旅拍账本">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
 <div class="hd">
@@ -393,6 +392,7 @@ function vAdd(){
     '<label class="f">备注</label><input id="fNote" type="text" placeholder="可不填" value="'+esc(m.note)+'">'+
     '<button class="btn" id="btnSave">'+(state.editing?'保存修改':'存这一笔')+'</button>'+
     (state.editing?'<button class="btn ghost" id="btnCancel" style="margin-top:8px">取消</button>':'')+
+    (state.editing?'<button class="btn danger" id="btnDel" style="margin-top:8px">删除这一笔</button>':'')+
     '<div class="helptip">收入不在这里记（收入在「收入明细」按月填营业额 + 单数）。固定支出填实付金额后，支出明细、月度支出汇总、年度总表、月度汇总、净利润全部自动按实付重算。</div></div>'+
     '<div class="card"><h2>本月支出<small>'+c.m+'</small></h2>'+
     ACATS.map(function(cat){
@@ -1077,7 +1077,13 @@ function bind(){
     }
     saveDB(); state.month=monthOf(f.date); state.view='reg'; location.hash='#/reg'; render();
   };
-  if(q('btnCancel')) q('btnCancel').onclick=function(){ state.editing=null; render(); };
+  if(q('btnCancel')) q('btnCancel').onclick=function(){ state.editing=null; state.view='reg'; location.hash='#/reg'; render(); };
+  if(q('btnDel')) q('btnDel').onclick=function(){
+    if(!confirm('删除这一笔？删除后云端同步也会删掉')) return;
+    var id=state.editing.id;
+    DB.entries=DB.entries.filter(function(x){ return x.id!==id; });
+    delRemote(id); saveDB(); state.editing=null; state.view='reg'; location.hash='#/reg'; render();
+  };
   if(q('selMonth')) q('selMonth').onchange=function(){ state.month=q('selMonth').value; render(); };
 
   document.querySelectorAll('.list-item').forEach(function(row){
@@ -1085,12 +1091,8 @@ function bind(){
       var id=row.getAttribute('data-id');
       var e=DB.entries.filter(function(x){ return x.id===id; })[0];
       if(!e) return;
-      if(confirm('点「确定」修改这笔；点「取消」下一步可选删除。')){
-        state.editing=Object.assign({},e); state.view='add'; location.hash='#/add'; render();
-      } else if(confirm('删除这一笔 '+money(Math.abs(e.amount))+' 元？')){
-        DB.entries=DB.entries.filter(function(x){ return x.id!==id; });
-        delRemote(id); saveDB(); render();
-      }
+      state.editing=Object.assign({},e); state.jumpEdit=true;
+      state.view='add'; location.hash='#/add'; render();
     };
   });
 
@@ -1277,7 +1279,11 @@ function boot(){
   window.addEventListener('focus',function(){ if(cloudOn()) syncNow(); });
   window.addEventListener('hashchange',function(){
     var v=(location.hash||'#/add').replace('#/','');
-    if(TABS.some(function(t){ return t.id===v; })){ state.view=v; state.editing=null; render(); }
+    if(TABS.some(function(t){ return t.id===v; })){
+      state.view=v;
+      if(state.jumpEdit) state.jumpEdit=false; else state.editing=null;
+      render();
+    }
   });
 }
 boot();
