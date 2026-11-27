@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#006185">
+<title>温德姆旅拍 · 随身账本 v10（账号+云同步）</title>
+<style>
+:root{--blue:#006185;--blue2:#049FD7;--blue3:#D9F3FD;--line:#E3ECF2;--ink:#1B2B36;--ink2:#5B6F7C;--bg:#F6F9FB;--warn:#B3541E;--ok:#1D7A5A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC","Noto Sans SC",system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{padding-bottom:24px}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px}
+.hd{position:sticky;top:0;z-index:25;background:#fff;box-shadow:0 2px 10px rgba(0,40,60,.08)}
+.hd .bar{background:linear-gradient(135deg,#006185,#049FD7);color:#fff;padding:12px 12px 13px}
+.hd .bar h1{margin:0;font-size:16px;font-weight:600}
+.hd .bar .sub{margin-top:2px;font-size:12px;opacity:.88}
+.tabstrip{display:flex;gap:6px;overflow-x:auto;padding:7px 10px 8px;scrollbar-width:none;border-bottom:1px solid var(--line);background:#F4F8FA}
+.tabstrip::-webkit-scrollbar{display:none}
+.tabstrip a{flex:none;padding:6px 11px;border-radius:9px;font-size:12.5px;color:var(--ink2);background:#fff;border:1px solid var(--line);white-space:nowrap}
+.tabstrip a.on{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+.tabstrip a.act{background:#fff;color:var(--warn);border-color:#EAD6C6;font-weight:600}
+.card{background:#fff;border-radius:14px;padding:13px;margin:11px 0;box-shadow:0 1px 3px rgba(16,48,68,.06);border:1px solid var(--line)}
+.card h2{margin:0 0 9px;font-size:14.5px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 small{font-weight:400;color:var(--ink2);font-size:11.5px}
+.subhead{font-size:13px;font-weight:600;color:var(--blue);margin:14px 0 7px;padding-left:8px;border-left:3px solid var(--blue2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--blue3);border-radius:11px;padding:10px}
+.kpi .k{font-size:11.5px;color:var(--ink2)}
+.kpi .v{font-size:17px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .v.neg{color:var(--warn)}.kpi .v.pos{color:var(--ok)}
+label.f{display:block;margin:9px 0 0;font-size:12.5px;color:var(--ink2)}
+input,select,textarea,button{font-family:inherit;font-size:15px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);margin-top:4px}
+input:focus,select:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0 3px rgba(4,159,215,.12)}
+.btn{display:block;width:100%;padding:12px;border:none;border-radius:11px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;margin-top:12px}
+.btn.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue2)}
+.btn.mini{display:inline-block;width:auto;padding:7px 12px;font-size:12.5px;border-radius:8px;margin:0}
+.btn.danger{background:#fff;color:#B3261E;border:1px solid #E9B7B3}
+.seg{display:flex;background:#EDF3F7;border-radius:10px;padding:3px;margin-top:5px}
+.seg button{flex:1;border:none;background:transparent;padding:8px 0;border-radius:8px;font-size:13.5px;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--blue);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.helptip{font-size:11.5px;color:var(--ink2);margin-top:8px;line-height:1.65}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F0F5F8}
+.row:last-child{border-bottom:none}
+.row .l{font-size:12.5px;color:var(--ink2);flex:1}
+.row .r{font-size:13.5px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.row.total{border-top:1px solid var(--line);font-weight:600}
+.money.out{color:#B3541E}.money.in{color:var(--ok)}
+.tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:20px;background:var(--blue3);color:var(--blue);margin-left:4px}
+.tag.gray{background:#EEF2F5;color:var(--ink2)}
+.wide{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.wt{display:grid;font-size:12px}
+.wt>div{padding:6px 7px;border-bottom:1px solid #F0F5F8;white-space:nowrap}
+.wt .h{background:var(--blue3);color:var(--blue);font-weight:600}
+.wt .k{position:sticky;left:0;background:#fff;z-index:2;font-weight:500;color:var(--ink2)}
+.wt .h.k{background:var(--blue3)}
+.wt .n{text-align:right;font-variant-numeric:tabular-nums}
+.wt .tot{background:#F7FAFC;font-weight:600}
+.cellin{padding:3px 5px;margin:0;border-radius:6px;font-size:12.5px;text-align:right;min-width:52px}
+.empty{text-align:center;color:var(--ink2);font-size:12.5px;padding:22px 0}
+.list-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F0F5F8;align-items:center}
+.list-item .t{font-size:12.5px}
+.list-item .m{font-size:13.5px;font-variant-numeric:tabular-nums}
+.list-item .note{font-size:11px;color:var(--ink2)}
+.syncbar{font-size:11.5px;padding:8px 10px;border-radius:9px;background:#EEF6FA;color:var(--ink2);margin-top:8px;display:flex;justify-content:space-between;gap:8px;word-break:break-all}
+.syncbar.ok{background:#EAF6F0;color:#1D7A5A}.syncbar.err{background:#FBEFEA;color:#B3541E}
+.mask{position:fixed;inset:0;background:rgba(10,30,42,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:760px;border-radius:16px 16px 0 0;padding:14px 14px 22px;max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-size:15px}
+.daygrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.daygrid .dcell{text-align:center}
+.daygrid .dcell span{font-size:10.5px;color:var(--ink2);display:block}
+.daygrid input{padding:6px;font-size:13px;text-align:center;margin-top:2px}
+.small{font-size:11.5px;color:var(--ink2)}
+.fabline{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acc{border-bottom:1px dotted #9AAAB6;padding-bottom:1px}
+</style>
+<meta name="theme-color" content="#0f7b6c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="旅拍账本">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+<div class="hd">
+  <div class="bar"><h1>肇庆温德姆酒店 · 旅拍项目年度账本</h1><div class="sub" id="topSub">2026-11-01 至 2027-12-31 · 人民币元</div></div>
+  <div class="tabstrip" id="tabstrip"></div>
+</div>
+<main class="wrap" id="app"></main>
+<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+/* ============================================================
+   v4 —— 按原账本页签顺序复刻
+   页签：记一笔 / 年度总表 / 收入明细 / 支出明细 / 月度支出汇总 /
+        员工与薪酬 / 业绩日台账 / 月度汇总 / 参数设置 / 支出登记
+   ============================================================ */
+var SEED=[{"date": "2026-11-19", "cat": "道具", "sub": "服装", "amt": 36.36, "payer": "许三多", "status": "已付", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "花艺道具", "amt": 33.96, "payer": "许三多", "status": "已付", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "书本", "amt": 9.98, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "新中式扇子", "amt": 24.12, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "草帽", "amt": 14.9, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "墨镜", "amt": 19.74, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "服装", "amt": 29.6, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "胸贴", "amt": 17.4, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "鞋子两双", "amt": 61.8, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "饰品", "amt": 17.9, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "服装", "amt": 138.0, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "头花", "amt": 7.28, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "报纸", "amt": 3.29, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "旗袍服装8件", "amt": 428.12, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "耳饰3对", "amt": 22.39, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "布鞋", "amt": 26.4, "payer": "许三多", "status": "已付", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "汉服一套", "amt": 0.0, "payer": "许三多", "status": "已付", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "围巾", "amt": 11.68, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "帽子", "amt": 31.5, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "服装4套", "amt": 383.05, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "干花", "amt": 38.65, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "黑色鞋子", "amt": 33.91, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "赫本风套装", "amt": 44.17, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "鞋子", "amt": 29.9, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "眼镜", "amt": 30.5, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "藤编篮子", "amt": 19.6, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "儿童扇子", "amt": 7.9, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "童鞋", "amt": 37.63, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "儿童旗袍四套", "amt": 153.7, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "服装9件  可能退货", "amt": 519.48, "payer": "", "status": "未付", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "服装", "amt": 28.8, "payer": "", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "亲子装", "amt": 121.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "靴子", "amt": 37.8, "payer": "", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "服装+皮带", "amt": 94.4, "payer": "", "status": "", "note": ""}, {"date": "2026-11-25", "cat": "道具", "sub": "衣架", "amt": 138.6, "payer": "", "status": "", "note": ""}, {"date": "2026-11-25", "cat": "道具", "sub": "衣架", "amt": 139.2, "payer": "", "status": "", "note": ""}, {"date": "2026-11-25", "cat": "道具", "sub": "儿童帽子", "amt": 81.16, "payer": "", "status": "", "note": ""}, {"date": "2026-11-25", "cat": "道具", "sub": "童装", "amt": 46.73, "payer": "", "status": "", "note": ""}, {"date": "2026-11-25", "cat": "道具", "sub": "化妆桌", "amt": 303.08, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "头花", "amt": 2.4, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "拖鞋2双", "amt": 31.99, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "亲子装两套", "amt": 138.2, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "连衣裙1套", "amt": 79.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "红色帽子", "amt": 30.04, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "针织手套", "amt": 7.73, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "红色毛衣3件", "amt": 141.7, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "连衣裙1套", "amt": 39.8, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "服装组合+帽子", "amt": 68.0, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "服装3套", "amt": 262.32, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "服装2套", "amt": 150.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "拖鞋1双", "amt": 25.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "围巾", "amt": 9.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "毛呢外套", "amt": 60.7, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "道具杯子", "amt": 5.46, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "扇子", "amt": 7.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "鸟笼", "amt": 36.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "裙子+开衫", "amt": 87.7, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "14套衣服+衣架", "amt": 239.0, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "帽子", "amt": 5.9, "payer": "", "status": "", "note": ""}];
+var LS='wdt_ledger_v4', LS3='wdt_ledger_v3';
+var TABS=[
+  {id:'add',name:'记一笔',act:true},
+  {id:'year',name:'年度总表'},
+  {id:'rev',name:'收入明细'},
+  {id:'exp',name:'支出明细'},
+  {id:'mexp',name:'月度支出汇总'},
+  {id:'staff',name:'员工与薪酬'},
+  {id:'daily',name:'业绩日台账'},
+  {id:'monthly',name:'月度汇总'},
+  {id:'params',name:'参数设置'},
+  {id:'reg',name:'支出登记'},
+  {id:'account',name:'账号同步'}
+];
+var PERIOD=(function(){ var a=['2026-11','2026-12']; for(var m=1;m<=12;m++) a.push('2027-'+(m<10?'0'+m:''+m)); return a; })();
+var CATS=['道具','餐食','交通差旅','报销','其他杂项'];
+var ACATS=['酒店分成','花总分成','人员工资'];
+var ALL_CATS=ACATS.concat(CATS);
+var PCATS=['合伙人分配'];
+var DAYS_IN={}; PERIOD.forEach(function(m){ var y=+m.slice(0,4), mm=+m.slice(5,7); DAYS_IN[m]=new Date(y,mm,0).getDate(); });
+
+function defSettings(){
+  return {
+    project:'肇庆温德姆酒店 · 旅拍项目',
+    hotel:'肇庆温德姆酒店', channel:'花总',
+    startDate:'2026-11-01', endDate:'2027-12-31',
+    months:14, slots:8,
+    hotelRate:20, huaRate:10, targetMargin:20,
+    partners:[
+      {name:'许三多',pct:70,note:'摄影师 / 项目负责人'},
+      {name:'安娜',pct:30,note:'选片师 / 项目负责人'}
+    ],
+    staff:[]   // {name,identity,role,payType,salary,perUnit,revPct,note}
+  };
+}
+function blankStaff(n){ var a=[]; for(var i=0;i<n;i++) a.push({name:'',identity:'员工',role:'',payType:'月薪 + 按单提成',salary:0,perUnit:0,revPct:0,note:''}); return a; }
+
+var DB=null;
+var state={view:'add',month:null,editing:null,daySheet:null};
+
+function loadDB(){
+  try{ var r=localStorage.getItem(LS); if(r) DB=JSON.parse(r); }catch(e){ DB=null; }
+  if(!DB||!DB.entries){
+    DB={ entries:[], revenue:{}, daily:{}, payrollNotes:{}, settings:defSettings(),
+         cloud:{url:'',key:'',email:'',uid:'',at:'',rt:'',exp:0,lastSync:''}, seeded:false };
+    try{
+      var v3=JSON.parse(localStorage.getItem(LS3)||'null');
+      if(v3&&v3.entries&&v3.entries.length){
+        DB.entries=v3.entries;
+        if(v3.settings){ DB.settings=Object.assign(defSettings(),v3.settings); }
+        if(v3.cloud) DB.cloud=Object.assign(DB.cloud,v3.cloud);
+        DB.seeded=true;
+      }
+    }catch(e){}
+  }
+  if(!DB.settings) DB.settings=defSettings();
+  if(!DB.settings.staff) DB.settings.staff=[];
+  while(DB.settings.staff.length<DB.settings.slots) DB.settings.staff.push({name:'',identity:'员工',role:'',payType:'月薪 + 按单提成',salary:0,perUnit:0,revPct:0,note:''});
+  if(!DB.revenue) DB.revenue={};
+  if(!DB.daily) DB.daily={};
+  if(!DB.payrollNotes) DB.payrollNotes={};
+  if(!DB.cloud) DB.cloud={url:'',key:'',email:'',uid:'',at:'',rt:'',exp:0,lastSync:''};
+  if(!DB.seeded){ seed(); }
+}
+function saveDB(){ try{ localStorage.setItem(LS,JSON.stringify(DB)); }catch(e){ alert('本机写入失败：'+e.message); } }
+function seed(){
+  var now=Date.now();
+  SEED.forEach(function(s,i){
+    DB.entries.push({id:'seed-'+i,date:s.date,kind:'out',amount:s.amt,category:s.cat,sub:s.sub||'',payer:s.payer||'',status:s.status||'',note:s.note||'',createdAt:now,updatedAt:now});
+  });
+  DB.seeded=true; saveDB();
+}
+function uid(){ return 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function money(n){ n=Number(n)||0; var s=Math.abs(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}); return (n<0?'-':'')+s; }
+function num0(n){ n=Number(n)||0; var s=Math.abs(n).toLocaleString('zh-CN'); return (n<0?'-':'')+s; }
+function pct(n){ return (Number(n)||0).toFixed(1)+'%'; }
+function pad(n){ return n<10?('0'+n):(''+n); }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function monthOf(d){ return String(d).slice(0,7); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function curMonth(){ var cm=monthOf(todayStr()); return PERIOD.indexOf(cm)>=0?cm:PERIOD[PERIOD.length-1]; }
+
+/* ---------- 数据层 ---------- */
+function revOf(m){ return DB.revenue[m]||{amount:0,orders:0,source:'收钱吧对账单',note:''}; }
+function entriesOf(m){ return DB.entries.filter(function(e){ return monthOf(e.date)===m; }); }
+function entriesCat(m,cat){ return entriesOf(m).filter(function(e){ return e.kind==='out'&&e.category===cat; }).reduce(function(a,e){ return a+(+e.amount||0); },0); }
+function otherOf(m){ return entriesOf(m).filter(function(e){ return e.kind==='out'&&CATS.indexOf(e.category)>=0; }).reduce(function(a,e){ return a+(+e.amount||0); },0); }
+function paidOf(m,cat){ return Math.round(entriesCat(m,cat)*100)/100; }
+function accruedOf(m){
+  var st=DB.settings, inc=+revOf(m).amount||0;
+  return {hotel:Math.round(inc*(+st.hotelRate||0)/100*100)/100,
+          hua:Math.round(inc*(+st.huaRate||0)/100*100)/100,
+          pay:payrollOf(m).total};
+}
+function accVal(m,cat){ var a=accruedOf(m); return cat==='酒店分成'?a.hotel:(cat==='花总分成'?a.hua:a.pay); }
+function distOf(m){ return entriesOf(m).filter(function(e){ return e.kind==='out'&&e.category==='合伙人分配'; }).reduce(function(a,e){ return a+(+e.amount||0); },0); }
+function isEmployee(st){ return !!(st.name && st.identity!=='合伙人'); }
+function staffByName(name){ return (DB.settings.staff||[]).filter(function(s){ return s.name===name; })[0]; }
+function dailySum(m,name){ var rec=DB.daily[m]||{}; var v=rec[name]||{}; var s=0; for(var d in v) s+=(+v[d]||0); return s; }
+function payInfo(m,st){
+  var sum=dailySum(m,st.name);
+  var pieces=(st.payType&&st.payType.indexOf('按营业额')>=0)?0:sum;
+  var amount=(st.payType&&st.payType.indexOf('按营业额')>=0)?sum:0;
+  var salary=+st.salary||0;
+  var comm=0;
+  if(st.payType&&st.payType.indexOf('按营业额')>=0) comm=amount*(+st.revPct||0)/100;
+  else comm=pieces*(+st.perUnit||0);
+  return {pieces:pieces,amount:amount,salary:salary,comm:Math.round(comm*100)/100,sum:Math.round((salary+comm)*100)/100};
+}
+function payrollOf(m){
+  var rows=[], total=0;
+  (DB.settings.staff||[]).forEach(function(st){
+    if(!isEmployee(st)) return;
+    var p=payInfo(m,st); rows.push({st:st,p:p}); total+=p.sum;
+  });
+  return {rows:rows,total:Math.round(total*100)/100};
+}
+function calc(m){
+  var r=revOf(m), inc=+r.amount||0, orders=+r.orders||0;
+  var st=DB.settings;
+  var acc=accruedOf(m);
+  var ph=paidOf(m,'酒店分成'), pu=paidOf(m,'花总分成'), pw=paidOf(m,'人员工资');
+  var hotel=ph>0?ph:acc.hotel, hua=pu>0?pu:acc.hua, pay=pw>0?pw:acc.pay;
+  var other=Math.round(otherOf(m)*100)/100;
+  var out=Math.round((hotel+hua+pay+other)*100)/100;
+  var net=Math.round((inc-out)*100)/100;
+  var margin=inc>0?net/inc*100:0;
+  var pa=(st.partners||[]).map(function(p){
+    var pv=+p.pct||0;
+    return {name:p.name,pct:pv,note:p.note,amt: net>0? Math.round(net*pv/100*100)/100:0};
+  });
+  var paSum=Math.round(pa.reduce(function(a,b){ return a+b.amt; },0)*100)/100;
+  return {m:m,inc:inc,orders:orders,hotel:hotel,hua:hua,pay:pay,other:other,out:out,net:net,
+    acc:acc, ov:{hotel:ph>0,hua:pu>0,pay:pw>0}, paidv:{hotel:ph,hua:pu,pay:pw},
+    margin:margin,pa:pa,paSum:paSum,left: net>0? Math.round((net-paSum)*100)/100:0,
+    count:entriesOf(m).filter(function(e){ return e.kind==='out'; }).length};
+}
+function cumNet(m){
+  var i=PERIOD.indexOf(m), s=0;
+  for(var k=0;k<=i;k++) s+=calc(PERIOD[k]).net;
+  return Math.round(s*100)/100;
+}
+function allTotals(){
+  var t={inc:0,orders:0,hotel:0,hua:0,pay:0,other:0,out:0,net:0};
+  PERIOD.forEach(function(m){ var c=calc(m); for(var k in t) t[k]+=c[k]; });
+  for(var k in t) t[k]=Math.round(t[k]*100)/100;
+  return t;
+}
+
+/* ---------- 云同步 ---------- */
+function cloudOn(){ return !!(DB.cloud.url&&DB.cloud.key&&DB.cloud.at); }
+function cUrl(p){ return DB.cloud.url.replace(/\/+$/,'')+p; }
+function chdr(auth){ var h={'apikey':DB.cloud.key,'Content-Type':'application/json'}; h['Authorization']='Bearer '+((auth===false||!DB.cloud.at)?DB.cloud.key:DB.cloud.at); return h; }
+function syncStatus(type,text){
+  var el=document.getElementById('cloudStatus');
+  if(el){ el.className='syncbar '+(type||''); el.innerHTML='<span>'+esc(text)+'</span><span class="small">'+(DB.cloud.lastSync?('上次 '+esc(DB.cloud.lastSync)):'')+'</span>'; }
+}
+function authReq(path,body){
+  return fetch(cUrl(path),{method:'POST',headers:chdr(false),body:JSON.stringify(body)})
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error_description||j.msg||j.message||('HTTP '+r.status)); return j; }); });
+}
+function refreshTok(){
+  if(!DB.cloud.rt) return Promise.reject(new Error('未登录'));
+  return authReq('/auth/v1/token?grant_type=refresh_token',{refresh_token:DB.cloud.rt}).then(function(j){ applySess(j); });
+}
+function applySess(j){
+  DB.cloud.at=j.access_token; DB.cloud.rt=j.refresh_token||DB.cloud.rt;
+  DB.cloud.exp=j.expires_at||0; if(j.user&&j.user.id) DB.cloud.uid=j.user.id; saveDB();
+}
+function rest(method,path,body,extra){
+  var h=chdr(); if(extra) for(var k in extra) h[k]=extra[k];
+  var opt={method:method,headers:h}; if(body!==undefined) opt.body=JSON.stringify(body);
+  return fetch(cUrl(path),opt).then(function(r){
+    if(r.status===401&&DB.cloud.rt) return refreshTok().then(function(){ return rest(method,path,body,extra); });
+    if(!r.ok) return r.text().then(function(t){ throw new Error('HTTP '+r.status+' '+t.slice(0,100)); });
+    if(r.status===204) return null;
+    var ct=r.headers.get('content-type')||'';
+    return ct.indexOf('json')>=0? r.json(): r.text();
+  });
+}
+function syncNow(manual){
+  if(!cloudOn()){ if(manual) syncStatus('err','未开启云同步'); return Promise.resolve(); }
+  syncStatus('','同步中…');
+  return Promise.all([
+    rest('GET','/rest/v1/entries?select=*'),
+    rest('GET','/rest/v1/ledger_settings?select=data&user_id=eq.'+DB.cloud.uid)
+  ]).then(function(res){
+    var rows=res[0]||[], map={};
+    DB.entries.forEach(function(e){ map[e.id]=e; });
+    rows.forEach(function(r){
+      var e={id:r.id,date:String(r.date).slice(0,10),kind:r.kind,amount:+r.amount||0,category:r.category||'',sub:r.sub||'',payer:r.payer||'',status:r.status||'',note:r.note||'',createdAt:Date.parse(r.created_at||r.updated_at||Date.now()),updatedAt:Date.parse(r.updated_at||Date.now())};
+      if(!map[e.id]){ DB.entries.push(e); map[e.id]=e; } else if(e.updatedAt>map[e.id].updatedAt){ Object.assign(map[e.id],e); }
+    });
+    var remote=res[1]&&res[1][0]&&res[1][0].data;
+    if(remote){ DB.settings=Object.assign(DB.settings,remote); if(remote.revenue) DB.revenue=Object.assign(DB.revenue,remote.revenue); if(remote.daily) DB.daily=Object.assign(DB.daily,remote.daily); }
+    saveDB();
+    var push=[];
+    if(DB.entries.length) push.push(rest('POST','/rest/v1/entries?on_conflict=id',DB.entries.map(function(e){
+      return {id:e.id,user_id:DB.cloud.uid,date:e.date,kind:e.kind,amount:+e.amount||0,category:e.category||'',sub:e.sub||'',payer:e.payer||'',status:e.status||'',note:e.note||'',updated_at:new Date(e.updatedAt||Date.now()).toISOString()};
+    }),{'Prefer':'resolution=merge-duplicates,return=minimal'}));
+    push.push(pushSettings());
+    return Promise.all(push);
+  }).then(function(){
+    DB.cloud.lastSync=new Date().toLocaleString('zh-CN',{hour12:false}).slice(5,16);
+    saveDB(); syncStatus('ok','已同步'); render();
+  }).catch(function(err){ syncStatus('err','同步失败：'+err.message); });
+}
+function afterAuth(uid){
+  var prev=DB.ownerUid||'';
+  DB.cloud.uid=uid;
+  if(prev && prev!==uid && DB.entries.length){
+    if(!confirm('本机有 '+DB.entries.length+' 笔记录，属于另一个账号。\n确定 = 并入当前账号；取消 = 清空本机，只拉云端数据')){
+      DB.entries=[]; DB.revenue={}; DB.daily={};
+    }
+  }
+  DB.ownerUid=uid; saveDB();
+}
+function pushSettings(){
+  if(!cloudOn()) return Promise.resolve();
+  var payload=Object.assign({},DB.settings,{revenue:DB.revenue,daily:DB.daily});
+  return rest('POST','/rest/v1/ledger_settings?on_conflict=user_id',[{user_id:DB.cloud.uid,data:payload,updated_at:new Date().toISOString()}],{'Prefer':'resolution=merge-duplicates,return=minimal'});
+}
+function pushEntry(e){
+  if(!cloudOn()) return;
+  rest('POST','/rest/v1/entries?on_conflict=id',[{id:e.id,user_id:DB.cloud.uid,date:e.date,kind:e.kind,amount:+e.amount||0,category:e.category||'',sub:e.sub||'',payer:e.payer||'',status:e.status||'',note:e.note||'',updated_at:new Date(e.updatedAt||Date.now()).toISOString()}],{'Prefer':'resolution=merge-duplicates,return=minimal'})
+    .then(function(){ DB.cloud.lastSync=new Date().toLocaleString('zh-CN',{hour12:false}).slice(5,16); saveDB(); })
+    .catch(function(err){ syncStatus('err','这笔没传上去：'+err.message); });
+}
+function delRemote(id){ if(cloudOn()) rest('DELETE','/rest/v1/entries?id=eq.'+encodeURIComponent(id)).catch(function(){}); }
+
+/* ---------- 渲染骨架 ---------- */
+function renderTabs(){
+  var el=document.getElementById('tabstrip'); if(!el) return;
+  el.innerHTML=TABS.map(function(t){ return '<a href="#/'+t.id+'" class="'+(state.view===t.id?'on':(t.act?'act':''))+'">'+t.name+'</a>'; }).join('');
+  var on=el.querySelector('a.on'); if(on&&on.scrollIntoView) try{ on.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){}
+}
+function render(){
+  document.getElementById('topSub').textContent='2026-11-01 至 2027-12-31 · 仅人民币元 · 两位合伙人 70/30';
+  renderTabs();
+  var app=document.getElementById('app'), v=state.view;
+  if(v==='add') app.innerHTML=vAdd();
+  else if(v==='year') app.innerHTML=vYear();
+  else if(v==='rev') app.innerHTML=vRev();
+  else if(v==='exp') app.innerHTML=vExp();
+  else if(v==='mexp') app.innerHTML=vMexp();
+  else if(v==='staff') app.innerHTML=vStaff();
+  else if(v==='daily') app.innerHTML=vDaily();
+  else if(v==='monthly') app.innerHTML=vMonthly();
+  else if(v==='params') app.innerHTML=vParams();
+  else if(v==='account') app.innerHTML=vAccount();
+  else app.innerHTML=vReg();
+  bind();
+  if(state.daySheet) openDaySheet(state.daySheet);
+  if(v==='account'&&cloudOn()) setTimeout(function(){ syncStatus('ok','已登录 '+(DB.cloud.email||'')); remoteCount(); },0);
+}
+
+/* ---------- 记一笔 ---------- */
+function catHint(cat,m){
+  if(cat==='合伙人分配'){
+    var qr=null, qrow=quarterStats().rows;
+    for(var i=0;i<qrow.length;i++){ if(qrow[i].from===m||qrow[i].to===m||(m>=qrow[i].from&&m<=qrow[i].to)){ qr=qrow[i]; break; } }
+    var due=qr?qr.due:0, paid=qr?qr.paid:0, unpaid=qr?qr.unpaid:0;
+    return '<div class="helptip">这笔是<b>季度净利润分配的实际付款</b>，'+esc(qr?qr.name:'本季')+'：应分 <b>'+money(due)+'</b>，已登记 <b>'+money(paid)+'</b>，还需付 <b>'+money(unpaid)+'</b>。<br><b>不计入支出合计</b>（分配是利润分配，不是成本），但会冲减「期末未分配」，登记后就不会重复分配。</div>'+
+      '<div class="fabline" style="margin-top:6px"><button class="btn mini ghost" id="btnFillAcc" type="button">带入待支付 '+money(unpaid)+'</button></div>';
+  }
+  if(ACATS.indexOf(cat)<0){
+    return '<div class="helptip">这笔计入「'+m+'」的 <b>'+cat+'</b>，汇总进「其他支出」。</div>';
+  }
+  var a=accVal(m,cat), c=calc(m);
+  var ov=cat==='酒店分成'?c.ov.hotel:(cat==='花总分成'?c.ov.hua:c.ov.pay);
+  var cur=cat==='酒店分成'?c.hotel:(cat==='花总分成'?c.hua:c.pay);
+  var how=cat==='人员工资'?'按员工「月薪 + 提成」自动计提':('按本月营业额 '+(cat==='酒店分成'?DB.settings.hotelRate:DB.settings.huaRate)+'% 自动计提');
+  return '<div class="helptip">'+how+'，本月应计 <b>'+money(a)+'</b> 元。'+
+    (ov?('已按实付登记 <b>'+money(cur)+'</b> 元，账本按实付计。'):'')+
+    '<br>这里记的是<b>实际支付</b>：填了金额就覆盖当月计提，不填则维持自动计提。</div>'+
+    '<div class="fabline" style="margin-top:6px"><button class="btn mini ghost" id="btnFillAcc" type="button">带入应计 '+money(a)+'</button></div>';
+}
+function vAdd(){
+  var m=state.editing||{date:todayStr(),amount:'',category:'道具',sub:'',payer:'许三多',status:'已付',note:''};
+  var mm=monthOf(m.date), c=calc(mm);
+  var opt=function(x){ return '<option'+(x===m.category?' selected':'')+'>'+x+'</option>'; };
+  return '<div class="card"><h2>'+(state.editing?'修改这一笔':'记一笔')+'<small>'+mm+' 已记 '+c.count+' 笔</small></h2>'+
+    '<label class="f">类别</label><select id="fCat">'+
+      '<optgroup label="固定支出（可覆盖自动计提）">'+ACATS.map(opt).join('')+'</optgroup>'+
+      '<optgroup label="其他支出（逐笔明细）">'+CATS.map(opt).join('')+'</optgroup>'+
+      '<optgroup label="利润分配（不计入支出合计）">'+PCATS.map(opt).join('')+'</optgroup>'+
+    '</select>'+
+    '<div id="catHint">'+catHint(m.category,mm)+'</div>'+
+    '<label class="f">金额（元，实付）</label><input id="fAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="'+(m.amount===''?'':m.amount)+'">'+
+    '<label class="f">支出日期</label><input id="fDate" type="date" value="'+m.date+'">'+
+    '<label class="f">明细科目 / 对象</label><input id="fSub" type="text" placeholder="分成填月份；工资填姓名，例：化妆师-米奇 11 月工资" value="'+esc(m.sub)+'">'+
+    '<div class="grid2"><div><label class="f">支付人</label><select id="fPayer"><option value="">未指定</option><option'+(m.payer==='许三多'?' selected':'')+'>许三多</option><option'+(m.payer==='安娜'?' selected':'')+'>安娜</option></select></div>'+
+    '<div><label class="f">支付状态</label><select id="fStatus"><option value="">未标注</option><option'+(m.status==='已付'?' selected':'')+'>已付</option><option'+(m.status==='未付'?' selected':'')+'>未付</option></select></div></div>'+
+    '<label class="f">备注</label><input id="fNote" type="text" placeholder="可不填" value="'+esc(m.note)+'">'+
+    '<button class="btn" id="btnSave">'+(state.editing?'保存修改':'存这一笔')+'</button>'+
+    (state.editing?'<button class="btn ghost" id="btnCancel" style="margin-top:8px">取消</button>':'')+
+    '<div class="helptip">收入不在这里记（收入在「收入明细」按月填营业额 + 单数）。固定支出填实付金额后，支出明细、月度支出汇总、年度总表、月度汇总、净利润全部自动按实付重算。</div></div>'+
+    '<div class="card"><h2>本月支出<small>'+c.m+'</small></h2>'+
+    ACATS.map(function(cat){
+      var ov=cat==='酒店分成'?c.ov.hotel:(cat==='花总分成'?c.ov.hua:c.ov.pay);
+      var cur=cat==='酒店分成'?c.hotel:(cat==='花总分成'?c.hua:c.pay);
+      return '<div class="row"><span class="l">'+cat+'<span class="tag'+(ov?'':' gray')+'">'+(ov?'实付':'计提')+'</span></span><span class="r">'+money(cur)+'</span></div>';
+    }).join('')+
+    '<div class="subhead">其他支出</div>'+
+    CATS.map(function(cat){
+      return '<div class="row"><span class="l">'+cat+'</span><span class="r">'+money(entriesCat(c.m,cat))+'</span></div>';
+    }).join('')+
+    '<div class="row total"><span class="l">其他支出合计</span><span class="r money out">'+money(c.other)+'</span></div>'+
+    '<div class="subhead">利润分配</div>'+
+    '<div class="row"><span class="l">合伙人分配（本月登记）<span class="tag gray">不计支出</span></span><span class="r">'+money(distOf(c.m))+'</span></div>'+
+    '<div class="row"><span class="l">本月支出合计</span><span class="r">'+money(c.out)+'</span></div>'+
+    '<div class="row"><span class="l">本月净利润</span><span class="r '+(c.net<0?'money out':'money in')+'">'+money(c.net)+'</span></div>'+
+    '<div class="fabline"><a class="btn mini ghost" href="#/reg">看本月全部明细</a><a class="btn mini ghost" href="#/exp">支出明细</a></div></div>';
+}
+
+/* ---------- 分年统计 ---------- */
+function yearStats(y){
+  var ms=PERIOD.filter(function(m){ return m.slice(0,4)===String(y); });
+  var t={months:ms.length,inc:0,orders:0,hotel:0,hua:0,pay:0,other:0,out:0,net:0};
+  ms.forEach(function(m){ var c=calc(m); t.inc+=c.inc; t.orders+=c.orders; t.hotel+=c.hotel; t.hua+=c.hua; t.pay+=c.pay; t.other+=c.other; t.out+=c.out; t.net+=c.net; });
+  for(var k in t) if(k!=='months') t[k]=Math.round(t[k]*100)/100;
+  t.margin = t.inc>0? t.net/t.inc*100 : 0;
+  t.endCum = ms.length? cumNet(ms[ms.length-1]) : 0;
+  t.avgInc = t.months? t.inc/t.months : 0;
+  t.avgNet = t.months? t.net/t.months : 0;
+  return t;
+}
+/* ---------- 分季度分配（先弥补累计亏损，再分配；实际付出去记「记一笔」） ---------- */
+function quarterDefs(){
+  return [
+    {name:'2026 Q4',ms:['2026-11','2026-12']},
+    {name:'2027 Q1',ms:['2027-01','2027-02','2027-03']},
+    {name:'2027 Q2',ms:['2027-04','2027-05','2027-06']},
+    {name:'2027 Q3',ms:['2027-07','2027-08','2027-09']},
+    {name:'2027 Q4',ms:['2027-10','2027-11','2027-12']}
+  ];
+}
+function quarterStats(){
+  var cumDue=0, cumPaid=0;
+  var rows=quarterDefs().map(function(q){
+    var t={name:q.name,from:q.ms[0],to:q.ms[q.ms.length-1],months:q.ms.length,inc:0,out:0,net:0,paid:0};
+    q.ms.forEach(function(m){ var c=calc(m); t.inc+=c.inc; t.out+=c.out; t.net+=c.net; t.paid+=distOf(m); });
+    t.inc=Math.round(t.inc*100)/100; t.out=Math.round(t.out*100)/100; t.net=Math.round(t.net*100)/100;
+    t.paid=Math.round(t.paid*100)/100;
+    t.endCum=cumNet(t.to);
+    t.dueBefore=cumDue;
+    t.base=Math.round(Math.max(0,t.endCum-cumDue)*100)/100;
+    t.pa=(DB.settings.partners||[]).map(function(p){
+      var pv=+p.pct||0;
+      return {name:p.name,pct:pv,amt: t.base>0? Math.round(t.base*pv/100*100)/100 : 0};
+    });
+    t.due=Math.round(t.pa.reduce(function(a,b){ return a+b.amt; },0)*100)/100;
+    cumDue=Math.round((cumDue+t.due)*100)/100;
+    cumPaid=Math.round((cumPaid+t.paid)*100)/100;
+    t.cumDue=cumDue; t.cumPaid=cumPaid;
+    t.unpaid=Math.round((cumDue-cumPaid)*100)/100;
+    t.left=Math.round((t.endCum-cumPaid)*100)/100;
+    return t;
+  });
+  var all={name:'合计',from:PERIOD[0],to:PERIOD[PERIOD.length-1],months:PERIOD.length,inc:0,out:0,net:0,paid:0};
+  rows.forEach(function(r){ all.inc+=r.inc; all.out+=r.out; all.net+=r.net; all.paid+=r.paid; });
+  ['inc','out','net','paid'].forEach(function(k){ all[k]=Math.round(all[k]*100)/100; });
+  all.endCum=cumNet(all.to);
+  all.due=Math.round(rows.reduce(function(a,r){ return a+r.due; },0)*100)/100;
+  all.cumDue=all.due; all.cumPaid=all.paid;
+  all.unpaid=Math.round((all.due-all.paid)*100)/100;
+  all.left=Math.round((all.endCum-all.paid)*100)/100;
+  all.base=Math.round(rows.reduce(function(a,r){ return a+r.base; },0)*100)/100;
+  all.pa=(DB.settings.partners||[]).map(function(p){
+    var pv=+p.pct||0, sum=0;
+    rows.forEach(function(r){ r.pa.forEach(function(x){ if(x.name===p.name) sum+=x.amt; }); });
+    return {name:p.name,pct:pv,amt:Math.round(sum*100)/100};
+  });
+  return {rows:rows,all:all};
+}
+function quarterBlock(){
+  var q=quarterStats();
+  var html='<div class="card"><h2>六、分季度净利润分配<small>先弥补亏损 · 付了款就记一笔</small></h2>'+
+    '<div class="wide"><div class="wt" style="grid-template-columns:66px 92px repeat(3,72px)'+q.rows[0].pa.map(function(){ return ' 68px'; }).join('')+' repeat(5,72px)">'+
+    '<div class="h">季度</div><div class="h">月份区间</div><div class="h n">净利润</div><div class="h n">季末累计</div><div class="h n">应分配</div>'+
+    q.rows[0].pa.map(function(p){ return '<div class="h n">'+esc(p.name)+' '+p.pct+'%</div>'; }).join('')+
+    '<div class="h n">累计应分配</div><div class="h n">已登记</div><div class="h n">累计已登记</div><div class="h n">应分未付</div><div class="h n">期末未分配</div>';
+  q.rows.concat([q.all]).forEach(function(t){
+    var isTot=(t.name==='合计'), cls=isTot?' tot':'';
+    html+='<div class="'+cls.trim()+'">'+t.name+'</div>'+
+      '<div class="'+cls.trim()+'">'+t.from.slice(2)+' ~ '+t.to.slice(2)+'</div>'+
+      '<div class="n'+cls+' '+(t.net<0?'money out':'')+'">'+money(t.net)+'</div>'+
+      '<div class="n'+cls+'">'+money(t.endCum)+'</div>'+
+      '<div class="n'+cls+'">'+money(t.due)+'</div>'+
+      t.pa.map(function(p){ return '<div class="n'+cls+'">'+money(p.amt)+'</div>'; }).join('')+
+      '<div class="n'+cls+'">'+money(t.cumDue)+'</div>'+
+      '<div class="n'+cls+'">'+money(t.paid)+'</div>'+
+      '<div class="n'+cls+'">'+money(t.cumPaid)+'</div>'+
+      '<div class="n'+cls+'">'+money(t.unpaid)+'</div>'+
+      '<div class="n'+cls+'">'+money(t.left)+'</div>';
+  });
+  html+='</div></div>'+
+    '<div class="helptip">口径：<b>应分配 = (季末累计净利润 − 累计应分配) × 比例</b>，负数取 0，即先弥补前期亏损，剩余部分才分。<b>已登记 = 本季在「记一笔 → 合伙人分配」登记的实付金额</b>；付完款登记后，期末未分配自动归零，下一季可分配基数归 0，不会再重复分配同一笔利润。合计行「待支付」为正说明还有该分未付的钱。</div></div>';
+  return html;
+}
+/* ---------- 年度总表 ---------- */
+function yearBlock(){
+  var ys=[]; PERIOD.forEach(function(m){ var y=m.slice(0,4); if(ys.indexOf(y)<0) ys.push(y); });
+  var rows=ys.map(function(y){ return {y:y,s:yearStats(y)}; });
+  var all={months:PERIOD.length};
+  ['inc','orders','hotel','hua','pay','other','out','net'].forEach(function(k){ all[k]=0; rows.forEach(function(r){ all[k]+=r.s[k]; }); all[k]=Math.round(all[k]*100)/100; });
+  all.margin=all.inc>0? all.net/all.inc*100:0;
+  all.endCum=cumNet(PERIOD[PERIOD.length-1]);
+  all.avgInc=all.inc/all.months; all.avgNet=all.net/all.months;
+  var body='';
+  rows.concat([{y:'合计',s:all}]).forEach(function(x){
+    var s2=x.s;
+    body+='<div'+('')+'>'+(x.y==='合计'?'<span class="tot">合计</span>':x.y+' 年')+'<div class="small">'+s2.months+' 个月'+(s2.months<12?'（部分年）':'')+'</div></div>'+
+      '<div class="n">'+money(s2.inc)+'</div><div class="n">'+money(s2.out)+'</div>'+
+      '<div class="n '+(s2.net<0?'money out':'')+'">'+money(s2.net)+'</div>'+
+      '<div class="n">'+(s2.inc>0?pct(s2.margin):'—')+'</div>'+
+      '<div class="n">'+money(s2.avgNet)+'</div>'+
+      '<div class="n">'+money(s2.endCum)+'</div>';
+  });
+  return '<div class="card"><h2>二、按年统计<small>跨年累计净利润连续累加</small></h2>'+
+    '<div class="wide"><div class="wt" style="grid-template-columns:82px repeat(6,74px)">'+
+    '<div class="h">年份</div><div class="h n">营业额</div><div class="h n">支出</div><div class="h n">净利润</div><div class="h n">净利率</div><div class="h n">月均净利</div><div class="h n">期末累计</div>'+
+    body+'</div></div>'+
+    '<div class="helptip">净利润按自然年归集：2026 年仅含 11–12 月（部分年），2027 年为完整 12 个月；净利率与月均按当年实际月数计算，部分年不会被拉偏。期末累计 = 自账期起点累计到该年末，跨年不清零。</div></div>';
+}
+function vYear(){
+  var t=allTotals(), tot=t;
+  var kpis=[
+    ['营业额合计（元）',money(t.inc),'收入明细月度营业额合计'],
+    ['支出合计（元）',money(t.out),'酒店 + 花总 + 人员工资 + 其他支出'],
+    ['净利润（元）',money(t.net),'营业额 − 支出合计'],
+    ['净利率',t.inc>0?pct(t.net/t.inc*100):'—','净利润 ÷ 营业额'],
+    ['订单总数（单）',num0(t.orders),'收入明细「单数」合计'],
+    ['客单价（元/单）',t.orders>0?money(t.inc/t.orders):'—','营业额 ÷ 订单总数'],
+    ['月均营业额（元/月）',money(t.inc/(DB.settings.months||14)),'营业额 ÷ 核算月数'],
+    ['月均净利润（元/月）',money(t.net/(DB.settings.months||14)),'净利润 ÷ 核算月数'],
+    ['单均净利润（元/单）',t.orders>0?money(t.net/t.orders):'—','净利润 ÷ 订单总数'],
+    ['酒店分成合计（元）',money(t.hotel),'按当月营业额 '+(DB.settings.hotelRate)+'% 计提，有实付登记则取实付'],
+    ['花总分成合计（元）',money(t.hua),'按当月营业额 '+(DB.settings.huaRate)+'% 计提，有实付登记则取实付'],
+    ['人员工资合计（元）',money(t.pay),'全员月薪 + 提成（不含合伙人），有实付登记则取实付'],
+    ['其他支出合计（元）',money(t.other),'道具 / 餐食 / 交通差旅 / 报销 / 其他杂项'],
+    ['目标净利率',DB.settings.targetMargin+'%','立项目标'],
+    ['目标净利率达成率',(DB.settings.targetMargin>0&&t.inc>0)?pct((t.net/t.inc*100)/DB.settings.targetMargin*100):'—','实际净利率 ÷ 目标净利率']
+  ];
+  var html='<div class="card"><h2>一、核心经营指标<small>14 个月合计</small></h2>'+
+    '<div class="grid2">'+
+      '<div class="kpi"><div class="k">营业额合计</div><div class="v">'+money(t.inc)+'</div></div>'+
+      '<div class="kpi"><div class="k">支出合计</div><div class="v">'+money(t.out)+'</div></div>'+
+      '<div class="kpi"><div class="k">净利润</div><div class="v '+(t.net<0?'neg':'pos')+'">'+money(t.net)+'</div></div>'+
+      '<div class="kpi"><div class="k">净利率</div><div class="v '+(t.net<0?'neg':'pos')+'">'+(t.inc>0?pct(t.net/t.inc*100):'—')+'</div></div>'+
+    '</div>'+
+    '<div class="subhead">指标明细</div>'+
+    kpis.map(function(k){
+      return '<div class="row"><span class="l">'+k[0]+'<div class="small">'+k[2]+'</div></span><span class="r">'+k[1]+'</span></div>';
+    }).join('')+'</div>'+
+    yearBlock();
+
+  // 二、月度经营总览（横向 14 月 + 合计）
+  var rowsDef=[
+    ['订单数（单）',function(c){ return num0(c.orders); },function(x){ return num0(x.orders); }],
+    ['营业额（元）',function(c){ return money(c.inc); },function(x){ return money(x.inc); }],
+    ['支出合计（元）',function(c){ return money(c.out); },function(x){ return money(x.out); }],
+    ['净利润（元）',function(c){ return money(c.net); },function(x){ return money(x.net); }],
+    ['净利率',function(c){ return c.inc>0?pct(c.margin):'—'; },function(x){ return x.inc>0?pct(x.net/x.inc*100):'—'; }],
+    ['累计净利润（元）',function(c){ return money(cumNet(c.m)); },function(x){ return money(x.net); }]
+  ];
+  html+='<div class="card"><h2>三、月度经营总览<small>2026-11 至 2027-12</small></h2><div class="wide">'+
+    '<div class="wt" style="grid-template-columns:104px repeat('+(PERIOD.length+1)+',66px)">'+
+    '<div class="h k">项目</div>'+PERIOD.map(function(m){ return '<div class="h n">'+m.slice(2)+'</div>'; }).join('')+'<div class="h n">合计</div>';
+  rowsDef.forEach(function(r){
+    html+='<div class="k">'+r[0]+'</div>';
+    PERIOD.forEach(function(m){ html+='<div class="n">'+r[1](calc(m))+'</div>'; });
+    html+='<div class="n tot">'+r[2](tot)+'</div>';
+  });
+  html+='</div></div></div>';
+
+  // 三、支出构成
+  html+='<div class="card"><h2>四、支出构成<small>按类别</small></h2>'+
+    '<div class="wide"><div class="wt" style="grid-template-columns:1fr 92px 66px 66px">'+
+    '<div class="h">支出类别</div><div class="h n">金额</div><div class="h n">占支出</div><div class="h n">占营业额</div>'+
+    [['酒店营业额分成（'+DB.settings.hotelRate+'%）',t.hotel],['花总营业额分成（'+DB.settings.huaRate+'%）',t.hua],['人员工资',t.pay],['其他支出',t.other]].map(function(x){
+      return '<div>'+x[0]+'</div><div class="n">'+money(x[1])+'</div><div class="n">'+(t.out?pct(x[1]/t.out*100):'—')+'</div><div class="n">'+(t.inc?pct(x[1]/t.inc*100):'—')+'</div>';
+    }).join('')+
+    '<div class="tot">合计</div><div class="n tot">'+money(t.out)+'</div><div class="n tot">'+(t.out?'100.0%':'—')+'</div><div class="n tot">'+(t.inc?pct(t.out/t.inc*100):'—')+'</div>'+
+    '</div></div></div>';
+
+  // 四、净利润分配
+  var pa=(DB.settings.partners||[]).map(function(p){ return {name:p.name,note:p.note,pct:p.pct,amt: t.net>0? Math.round(t.net*p.pct/100*100)/100:0}; });
+  var paSum=Math.round(pa.reduce(function(a,b){ return a+b.amt; },0)*100)/100;
+  html+='<div class="card"><h2>五、净利润分配<small>两位合伙人，不领基本工资</small></h2>'+
+    '<div class="wide"><div class="wt" style="grid-template-columns:78px 60px 100px 88px">'+
+    '<div class="h">合伙人</div><div class="h n">占比</div><div class="h n">年度分配</div><div class="h n">月均</div>'+
+    pa.map(function(p){
+      return '<div>'+esc(p.name)+'</div><div class="n">'+p.pct+'%</div><div class="n">'+money(p.amt)+'</div><div class="n">'+money(p.amt/(DB.settings.months||14))+'</div>';
+    }).join('')+
+    '<div class="tot">合计</div><div class="n tot">'+pa.reduce(function(a,b){return a+b.pct;},0)+'%</div><div class="n tot">'+money(paSum)+'</div><div class="n tot">'+money(paSum/(DB.settings.months||14))+'</div>'+
+    '</div></div>'+
+    (t.net<=0?'<div class="helptip">全周期净利润为 '+money(t.net)+'（亏损），合伙人分配按 0 计。</div>':'<div class="helptip">分配后净利润余额 '+money(t.net-paSum)+'（占比合计 100% 时应为 0）。</div>')+'</div>';
+
+  html+=quarterBlock();
+
+  // 七、编制说明
+  html+='<div class="card"><h2>七、编制说明</h2><div class="helptip">'+
+    '1. 核算期间 2026-11-01 至 2027-12-31，共 14 个自然月。<br>'+
+    '2. 收入口径：营业额 = 当月收钱吧实收合计，按月记一笔总账。<br>'+
+    '3. 人员口径：许三多（摄影师）、安娜（选片师）为合伙人，不领工资，只参与净利润分配；员工（化妆师、助理等）计月薪 + 提成。<br>'+
+    '4. 支出填报：「记一笔」可登记全部支出——酒店分成、花总分成、人员工资、道具、餐食、交通差旅、报销、其他杂项。前三类填了实付金额即覆盖当月自动计提，不填则维持计提；后五类计入其他支出。<br>'+
+    '5. 净利润 = 营业额 − 支出合计；负号显示即亏损，亏损月份合伙人分配为 0。<br>'+
+    '6. 固定支出按每月 15 日计提，与逐笔支出的实际付款日无关。<br>'+
+    '7. 合伙人按季度结算：2026 Q4（11–12 月）与 2027 年四个季度，每季先弥补前期累计亏损，剩余部分再按 70% / 30% 分配，详见「六、分季度净利润分配」。<br>'+
+    '8. 合伙人分配是利润分配不是成本：在「记一笔 → 合伙人分配」登记实付后，只冲减「期末未分配」，不计入支出合计与净利润，登记后该笔利润不会被重复分配。<br>'+
+    '9. 本表未含增值税、平台手续费等其他成本。</div></div>';
+  return html;
+}
+
+/* ---------- 收入明细 ---------- */
+function vRev(){
+  var tot=allTotals();
+  var html='<div class="card"><h2>收入明细 · 月度营业额总账<small>每月只填营业额和单数</small></h2>'+
+    '<div class="wide"><div class="wt" style="grid-template-columns:34px 66px 96px 62px 1fr">'+
+    '<div class="h">序号</div><div class="h">月份</div><div class="h n">营业额</div><div class="h n">单数</div><div class="h">数据来源</div>';
+  PERIOD.forEach(function(m,i){
+    var r=revOf(m);
+    html+='<div>'+(i+1)+'</div><div>'+m+'</div>'+
+      '<div class="n"><input class="cellin" data-t="rev" data-m="'+m+'" data-f="amount" type="number" step="0.01" min="0" value="'+(r.amount||'')+'"></div>'+
+      '<div class="n"><input class="cellin" data-t="rev" data-m="'+m+'" data-f="orders" type="number" step="1" min="0" value="'+(r.orders||'')+'"></div>'+
+      '<div>'+esc(r.source||'收钱吧')+'</div>';
+  });
+  html+='<div class="tot">合计</div><div class="tot">14 个月</div><div class="n tot">'+money(tot.inc)+'</div><div class="n tot">'+num0(tot.orders)+'</div><div class="tot">—</div></div></div>'+
+    '<div class="helptip">数据来源默认「收钱吧对账单」；营业额 = 当月实收（含退款冲抵后）。</div></div>';
+  // 月度明细核对
+  html+='<div class="card"><h2>分月核对<small>营业额 / 单数 / 客单价</small></h2>';
+  PERIOD.forEach(function(m){
+    var c=calc(m), r=revOf(m);
+    html+='<div class="row"><span class="l">'+m+(c.inc>0?'<div class="small">客单价 '+money(c.inc/Math.max(1,c.orders))+' 元/单</div>':'')+'</span><span class="r">'+money(c.inc)+' / '+num0(c.orders)+' 单</span></div>';
+  });
+  return html+'</div>';
+}
+
+/* ---------- 支出明细 ---------- */
+function vExp(){
+  var tot=allTotals();
+  var html='<div class="card"><h2>支出明细 · 月度支出总账<small>每月一行</small></h2>'+
+    '<div class="wide"><div class="wt" style="grid-template-columns:34px 66px repeat(4,86px) 92px">'+
+    '<div class="h">序号</div><div class="h">月份</div><div class="h n">酒店分成</div><div class="h n">花总分成</div><div class="h n">人员工资</div><div class="h n">其他支出</div><div class="h n">支出合计</div>';
+  PERIOD.forEach(function(m,i){
+    var c=calc(m);
+    html+='<div>'+(i+1)+'</div><div>'+m+'</div><div class="n'+(c.ov.hotel?'':' acc')+'">'+money(c.hotel)+'</div><div class="n'+(c.ov.hua?'':' acc')+'">'+money(c.hua)+'</div><div class="n'+(c.ov.pay?'':' acc')+'">'+money(c.pay)+'</div>'+
+      '<div class="n">'+money(c.other)+'</div><div class="n">'+money(c.out)+'</div>';
+      '<div class="n">'+money(c.other)+'</div><div class="n '+(c.out?'':'')+'">'+money(c.out)+'</div>';
+  });
+  html+='<div class="tot">合计</div><div class="tot">14 个月</div><div class="n tot">'+money(tot.hotel)+'</div><div class="n tot">'+money(tot.hua)+'</div><div class="n tot">'+money(tot.pay)+'</div><div class="n tot">'+money(tot.other)+'</div><div class="n tot">'+money(tot.out)+'</div></div></div>'+
+    '<div class="helptip">酒店 / 花总按营业额自动计提，人员工资按「员工与薪酬」计提；三者若在「记一笔」登记了实付，则以实付为准。带虚线下划线 = 自动计提，无下划线 = 已按实付登记。其他支出明细在「支出登记」逐笔维护。<b>合伙人季度分配属利润分配，不计入本表支出。</b></div></div>'+
+    '<div class="card"><h2>按类别看其他支出<small>14 个月合计</small></h2>'+
+    CATS.map(function(cat){
+      var v=PERIOD.reduce(function(a,m){ return a+entriesCat(m,cat); },0);
+      return '<div class="row"><span class="l">'+cat+'</span><span class="r">'+money(v)+'</span></div>';
+    }).join('')+
+    '<div class="row total"><span class="l">其他支出合计</span><span class="r">'+money(tot.other)+'</span></div></div>';
+  return html;
+}
+
+/* ---------- 月度支出汇总 ---------- */
+function vMexp(){
+  var html='<div class="card"><h2>月度支出汇总<small>登记笔数 + 五类明细</small></h2>'+
+    '<div class="wide"><div class="wt" style="grid-template-columns:66px 50px repeat(3,74px) repeat(5,64px) 76px">'+
+    '<div class="h">月份</div><div class="h n">笔数</div><div class="h n">酒店</div><div class="h n">花总</div><div class="h n">工资</div>'+
+    CATS.map(function(c){ return '<div class="h n">'+c+'</div>'; }).join('')+'<div class="h n">其他小计</div>';
+  var T={cnt:0,hotel:0,hua:0,pay:0,others:0};
+  CATS.forEach(function(c){ T[c]=0; });
+  PERIOD.forEach(function(m){
+    var c=calc(m);
+    html+='<div>'+m+'</div><div class="n">'+c.count+'</div><div class="n'+(c.ov.hotel?'':' acc')+'">'+money(c.hotel)+'</div><div class="n'+(c.ov.hua?'':' acc')+'">'+money(c.hua)+'</div><div class="n'+(c.ov.pay?'':' acc')+'">'+money(c.pay)+'</div>';
+    CATS.forEach(function(cat){ var v=entriesCat(m,cat); T[cat]+=v; html+='<div class="n">'+money(v)+'</div>'; });
+    html+='<div class="n">'+money(c.other)+'</div>';
+    T.cnt+=c.count; T.hotel+=c.hotel; T.hua+=c.hua; T.pay+=c.pay; T.others+=c.other;
+  });
+  html+='<div class="tot">合计</div><div class="n tot">'+T.cnt+'</div><div class="n tot">'+money(T.hotel)+'</div><div class="n tot">'+money(T.hua)+'</div><div class="n tot">'+money(T.pay)+'</div>';
+  CATS.forEach(function(cat){ html+='<div class="n tot">'+money(T[cat])+'</div>'; });
+  html+='<div class="n tot">'+money(T.others)+'</div></div></div>'+
+    '<div class="helptip">固定支出三列（酒店 / 花总 / 工资）默认按规则自动计提；在「记一笔」登记实付后以实付为准（无虚线下划线即实付）。五类明细来自逐笔记录。</div></div>';
+  return html;
+}
+
+/* ---------- 员工与薪酬 ---------- */
+function vStaff(){
+  var m=state.month||curMonth();
+  var pay=payrollOf(m);
+  var html='<div class="card"><h2>员工与薪酬<small>'+m+' · '+(pay.rows.length)+' 人</small></h2>'+
+    '<select id="selMonth">'+PERIOD.map(function(x){ return '<option value="'+x+'"'+(x===m?' selected':'')+'>'+x+'</option>'; }).join('')+'</select>';
+  if(!pay.rows.length){
+    html+='<div class="empty">还没有员工。去「参数设置 → 四、人员名单」填姓名、岗位、计薪方式、月薪与提成标准。</div>';
+  } else {
+    html+='<div class="wide"><div class="wt" style="grid-template-columns:84px 64px 66px 76px 76px 76px 82px">'+
+      '<div class="h">姓名 / 岗位</div><div class="h n">业绩件数</div><div class="h n">业绩金额</div><div class="h n">工资</div><div class="h n">提成</div><div class="h n">薪酬合计</div><div class="h">备注</div>';
+    pay.rows.forEach(function(x){
+      html+='<div>'+esc(x.st.name)+'<div class="small">'+esc(x.st.role||'')+'</div></div>'+
+        '<div class="n">'+num0(x.p.pieces)+'</div><div class="n">'+money(x.p.amount)+'</div>'+
+        '<div class="n">'+money(x.p.salary)+'</div><div class="n">'+money(x.p.comm)+'</div>'+
+        '<div class="n">'+money(x.p.sum)+'</div>'+
+        '<div><input class="cellin" style="text-align:left;min-width:70px" data-t="pnote" data-m="'+m+'" data-n="'+esc(x.st.name)+'" value="'+esc((DB.payrollNotes[m]||{})[x.st.name]||'')+'"></div>';
+    });
+    html+='<div class="tot">合计</div><div class="tot n">—</div><div class="tot n">—</div><div class="tot n">—</div><div class="tot n">—</div><div class="n tot">'+money(pay.total)+'</div><div class="tot"></div></div></div>'+
+      '<div class="helptip">业绩件数 / 业绩金额取自「业绩日台账」当月合计；工资取月薪，提成按计薪方式自动算。'+((calc(m).ov.pay)?('<br><b>本月工资已按实付登记 '+money(calc(m).pay)+' 元</b>（按标准自动计提 '+money(calc(m).acc.pay)+' 元），支出表与净利润按实付计。'):'')+'</div>'+
+      '<div class="fabline"><a class="btn mini ghost" href="#/daily">去录业绩日台账</a><a class="btn mini ghost" href="#/params">改人员名单</a></div>';
+  }
+  return html+'</div>';
+}
+
+/* ---------- 业绩日台账 ---------- */
+function vDaily(){
+  var m=state.month||curMonth();
+  var staff=(DB.settings.staff||[]).filter(function(s){ return s.name&&s.identity!=='合伙人'; });
+  var html='<div class="card"><h2>业绩日台账<small>'+m+' · '+DAYS_IN[m]+' 天</small></h2>'+
+    '<select id="selMonth">'+PERIOD.map(function(x){ return '<option value="'+x+'"'+(x===m?' selected':'')+'>'+x+'</option>'; }).join('')+'</select>';
+  if(!staff.length){
+    html+='<div class="empty">先在「参数设置 → 四、人员名单」填员工姓名。合伙人（许三多 / 安娜）不计业绩，不用填。</div>';
+  } else {
+    staff.forEach(function(st){
+      var sum=dailySum(m,st.name);
+      var unit=(st.payType&&st.payType.indexOf('按营业额')>=0)?'元':'件';
+      html+='<div class="row"><span class="l">'+esc(st.name)+'<div class="small">'+esc(st.role||'')+' · 当月合计 '+money(sum)+' '+unit+'</div></span>'+
+        '<span class="r"><button class="btn mini ghost daybtn" data-name="'+esc(st.name)+'">逐日录入</button></span></div>';
+    });
+    html+='<div class="helptip">每格填当天数值：按单 / 人头口径填件数，按营业额口径填当天营业额（元）。当月不足 31 天时多出的日子不显示。</div>'+
+      '<div class="fabline"><a class="btn mini ghost" href="#/staff">看薪酬汇总</a></div>';
+  }
+  html+='</div>';
+  // 月度合计速览
+  html+='<div class="card"><h2>逐月业绩合计<small>全部月份</small></h2>'+
+    '<div class="wide"><div class="wt" style="grid-template-columns:70px 1fr">'+
+    '<div class="h">月份</div><div class="h n">全员合计</div>';
+  PERIOD.forEach(function(mm){
+    var s=0; (DB.settings.staff||[]).forEach(function(st){ if(st.name&&st.identity!=='合伙人') s+=dailySum(mm,st.name); });
+    html+='<div>'+mm+'</div><div class="n">'+money(s)+'</div>';
+  });
+  return html+'</div></div></div>';
+}
+function openDaySheet(name){
+  var m=state.month||curMonth(), days=DAYS_IN[m];
+  var rec=(DB.daily[m]||{})[name]||{};
+  var old=document.querySelector('.mask'); if(old) old.remove();
+  var mask=document.createElement('div'); mask.className='mask';
+  var cells='';
+  for(var d=1;d<=days;d++){
+    cells+='<div class="dcell"><span>'+d+'日</span><input class="dInput" data-d="'+d+'" type="number" step="0.01" min="0" value="'+(rec[d]||'')+'"></div>';
+  }
+  mask.innerHTML='<div class="sheet"><h3>'+esc(name)+' · '+m+'</h3><div class="small">共 '+days+' 天，空格表示当天没有业绩</div>'+
+    '<div class="daygrid">'+cells+'</div>'+
+    '<button class="btn" id="dSave">保存</button><button class="btn ghost" id="dClose" style="margin-top:8px">关闭</button></div>';
+  document.body.appendChild(mask);
+  mask.querySelector('#dClose').onclick=function(){ mask.remove(); state.daySheet=null; };
+  mask.querySelector('#dSave').onclick=function(){
+    var m2=state.month||curMonth();
+    DB.daily[m2]=DB.daily[m2]||{}; DB.daily[m2][name]=DB.daily[m2][name]||{};
+    mask.querySelectorAll('.dInput').forEach(function(inp){
+      var d=inp.getAttribute('data-d');
+      if(inp.value==='') delete DB.daily[m2][name][d]; else DB.daily[m2][name][d]=+inp.value||0;
+    });
+    saveDB(); pushSettings(); mask.remove(); state.daySheet=null; render();
+  };
+}
+
+/* ---------- 月度汇总 ---------- */
+function vMonthly(){
+  var items=[
+    ['订单数（单）',function(c){ return num0(c.orders); }],
+    ['营业额（实收，元）',function(c){ return money(c.inc); }],
+    ['酒店营业额分成',function(c){ return money(c.hotel); }],
+    ['花总营业额分成',function(c){ return money(c.hua); }],
+    ['人员工资',function(c){ return money(c.pay); }],
+    ['其他支出',function(c){ return money(c.other); }],
+    ['支出合计',function(c){ return money(c.out); }],
+    ['净利润',function(c){ return money(c.net); }],
+    ['净利率',function(c){ return c.inc>0?pct(c.margin):'—'; }],
+    ['累计净利润',function(c){ return money(cumNet(c.m)); }]
+  ];
+  var t=allTotals();
+  var html='<div class="card"><h2>一、月度收支与净利润<small>14 个月横向</small></h2><div class="wide">'+
+    '<div class="wt" style="grid-template-columns:118px repeat('+PERIOD.length+',68px)">'+
+    '<div class="h k">项目</div>'+PERIOD.map(function(m){ return '<div class="h n">'+m.slice(2)+'</div>'; }).join('');
+  items.forEach(function(it){
+    html+='<div class="k">'+it[0]+'</div>';
+    PERIOD.forEach(function(m){ html+='<div class="n">'+it[1](calc(m))+'</div>'; });
+  });
+  html+='</div></div><div class="helptip">净利润 = 营业额 − （酒店分成 + 花总分成 + 人员工资 + 其他支出）。</div></div>';
+
+  html+='<div class="card"><h2>二、合伙人净利润分配<small>按当月净利润计提</small></h2><div class="wide">'+
+    '<div class="wt" style="grid-template-columns:118px repeat('+PERIOD.length+',68px)">'+
+    '<div class="h k">项目</div>'+PERIOD.map(function(m){ return '<div class="h n">'+m.slice(2)+'</div>'; }).join('');
+  html+='<div class="k">净利润（可分配）</div>'+PERIOD.map(function(m){ var c=calc(m); return '<div class="n">'+money(c.net)+'</div>'; }).join('');
+  (DB.settings.partners||[]).forEach(function(p){
+    html+='<div class="k">'+esc(p.name)+'（'+p.pct+'%）</div>'+PERIOD.map(function(m){
+      var c=calc(m), got=c.pa.filter(function(x){ return x.name===p.name; })[0]||{amt:0};
+      return '<div class="n">'+money(got.amt)+'</div>';
+    }).join('');
+  });
+  html+='<div class="k">分配合计</div>'+PERIOD.map(function(m){ return '<div class="n">'+money(calc(m).paSum)+'</div>'; }).join('');
+  html+='<div class="k">分配后余额</div>'+PERIOD.map(function(m){ return '<div class="n">'+money(calc(m).left)+'</div>'; }).join('');
+  html+='</div></div><div class="helptip">亏损月份合伙人分配为 0（十八万收入对二十五万支出那种月份就是这种情形）。</div></div>';
+
+  html+='<div class="card"><h2>三、人员工资（按月）</h2>';
+  PERIOD.forEach(function(m){
+    var p=payrollOf(m);
+    html+='<div class="row"><span class="l">'+m+(p.rows.length?'<div class="small">'+p.rows.map(function(x){ return esc(x.st.name)+' '+money(x.p.sum); }).join(' · ')+'</div>':'<div class="small">无员工</div>')+'</span><span class="r">'+money(p.total)+'</span></div>';
+  });
+  html+='<div class="row total"><span class="l">合计</span><span class="r">'+money(t.pay)+'</span></div></div>';
+
+  // 四、分年小计
+  var ys=[]; PERIOD.forEach(function(m){ var y=m.slice(0,4); if(ys.indexOf(y)<0) ys.push(y); });
+  html+='<div class="card"><h2>四、分年小计<small>按自然年归集</small></h2>'+
+    '<div class="wide"><div class="wt" style="grid-template-columns:96px repeat(6,76px)">'+
+    '<div class="h">年份</div><div class="h n">月数</div><div class="h n">营业额</div><div class="h n">支出合计</div><div class="h n">净利润</div><div class="h n">净利率</div><div class="h n">期末累计</div>';
+  ys.map(function(y){ return {y:y,s:yearStats(y)}; }).concat([{y:'合计',s:null}]).forEach(function(x){
+    var s2=x.s||{months:PERIOD.length,inc:t.inc,out:t.out,net:t.net,margin:(t.inc>0?t.net/t.inc*100:0),endCum:cumNet(PERIOD[PERIOD.length-1])};
+    html+=(x.y==='合计'?'<div class="tot">合计</div>':'<div>'+x.y+' 年</div>')+'<div class="n">'+s2.months+(s2.months<12?'（部分年）':'')+'</div>'+
+      '<div class="n">'+money(s2.inc)+'</div><div class="n">'+money(s2.out)+'</div>'+
+      '<div class="n '+(s2.net<0?'money out':'')+'">'+money(s2.net)+'</div>'+
+      '<div class="n">'+(s2.inc>0?pct(s2.margin):'—')+'</div><div class="n">'+money(s2.endCum)+'</div>';
+  });
+  html+='</div></div><div class="helptip">分配合计按净利润计提，此处不重复列示。季度结算的分配明细见「年度总表 → 六、分季度净利润分配」。</div></div>';
+  return html;
+}
+
+/* ---------- 参数设置 ---------- */
+function vParams(){
+  var s=DB.settings;
+  var html='<div class="card"><h2>一、项目基本信息</h2>'+
+    '<label class="f">项目名称</label><input data-t="prm" data-f="project" value="'+esc(s.project)+'">'+
+    '<div class="grid2"><div><label class="f">合作酒店</label><input data-t="prm" data-f="hotel" value="'+esc(s.hotel)+'"></div>'+
+    '<div><label class="f">渠道合作方</label><input data-t="prm" data-f="channel" value="'+esc(s.channel)+'"></div>'+
+    '<div><label class="f">项目开始日期</label><input data-t="prm" data-f="startDate" type="date" value="'+s.startDate+'"></div>'+
+    '<div><label class="f">项目结束日期</label><input data-t="prm" data-f="endDate" type="date" value="'+s.endDate+'"></div>'+
+    '<div><label class="f">核算月数</label><input data-t="prm" data-f="months" type="number" value="'+s.months+'"></div>'+
+    '<div><label class="f">在册人员额度</label><input data-t="prm" data-f="slots" type="number" value="'+s.slots+'"></div></div>'+
+    '<div class="helptip">结算口径：收入与支出按自然月汇总；固定支出每月 15 日计提；业绩按日登记。</div></div>';
+
+  html+='<div class="card"><h2>二、分成与目标比例</h2>'+
+    '<div class="grid3"><div><label class="f">酒店分成（%）</label><input data-t="prm" data-f="hotelRate" type="number" step="0.1" value="'+s.hotelRate+'"></div>'+
+    '<div><label class="f">花总分成（%）</label><input data-t="prm" data-f="huaRate" type="number" step="0.1" value="'+s.huaRate+'"></div>'+
+    '<div><label class="f">目标净利率（%）</label><input data-t="prm" data-f="targetMargin" type="number" step="0.1" value="'+s.targetMargin+'"></div></div>'+
+    '<div class="helptip">酒店与花总均按「当月实收营业额」计提；修改后全表自动重算。</div></div>';
+
+  html+='<div class="card"><h2>三、合伙人净利润分配</h2>'+
+    (s.partners||[]).map(function(p,i){
+      return '<div class="grid2" style="margin-bottom:6px"><div><label class="f">合伙人 '+(i+1)+'</label><input data-t="ptner" data-i="'+i+'" data-f="name" value="'+esc(p.name)+'"></div>'+
+        '<div><label class="f">占比（%）</label><input data-t="ptner" data-i="'+i+'" data-f="pct" type="number" step="0.1" value="'+p.pct+'"></div></div>';
+    }).join('')+
+    '<div class="helptip">合计 '+((s.partners||[]).reduce(function(a,p){return a+(+p.pct||0);},0))+'%（须为 100%）；合伙人不领基本工资。</div></div>';
+
+  html+='<div class="card"><h2>四、人员名单<small>合伙人 + 员工，共 '+(s.slots)+' 个空位</small></h2>'+
+    '<div class="helptip">身份填「合伙人」或「员工」；计薪方式只有员工用得上：月薪 + 按单提成 / 月薪 + 营业额提成 / 纯月薪。</div>';
+  (s.staff||[]).forEach(function(st,i){
+    html+='<div class="card" style="box-shadow:none;border:1px solid #EDF3F7;margin:8px 0;padding:10px">'+
+      '<div class="grid2">'+
+      '<div><label class="f">姓名</label><input data-t="stf" data-i="'+i+'" data-f="name" value="'+esc(st.name)+'"></div>'+
+      '<div><label class="f">身份</label><select data-t="stf" data-i="'+i+'" data-f="identity"><option'+(st.identity==='合伙人'?' selected':'')+'>合伙人</option><option'+(st.identity!=='合伙人'?' selected':'')+'>员工</option></select></div>'+
+      '<div><label class="f">岗位</label><input data-t="stf" data-i="'+i+'" data-f="role" value="'+esc(st.role)+'"></div>'+
+      '<div><label class="f">计薪方式</label><select data-t="stf" data-i="'+i+'" data-f="payType">'+
+        ['月薪 + 按单提成','月薪 + 营业额提成','纯月薪'].map(function(pt){ return '<option'+(pt===st.payType?' selected':'')+'>'+pt+'</option>'; }).join('')+'</select></div>'+
+      '<div><label class="f">月薪（元/月）</label><input data-t="stf" data-i="'+i+'" data-f="salary" type="number" step="0.01" value="'+(st.salary||'')+'"></div>'+
+      '<div><label class="f">按单/人头提成（元）</label><input data-t="stf" data-i="'+i+'" data-f="perUnit" type="number" step="0.01" value="'+(st.perUnit||'')+'"></div>'+
+      '<div><label class="f">按营业额提成（%）</label><input data-t="stf" data-i="'+i+'" data-f="revPct" type="number" step="0.01" value="'+(st.revPct||'')+'"></div>'+
+      '<div><label class="f">备注</label><input data-t="stf" data-i="'+i+'" data-f="note" value="'+esc(st.note)+'"></div>'+
+      '</div></div>';
+  });
+  html+='</div>';
+
+  html+='<div class="card"><h2>五、口径说明</h2><div class="helptip">'+
+    '1. 本页比例与人员为立项确认的初始设定，修改后全表自动联动。<br>'+
+    '2. 酒店 20% 与花总 10% 按营业额计提，不按净利润。<br>'+
+    '3. 员工薪酬不在本页算：月薪与单笔提成在这里维护，实际发放金额见「员工与薪酬」。<br>'+
+    '4. 人员增补：直接在空行填姓名即可，不影响已有数据。<br>'+
+    '5. 合伙人占比合计 100% 时，净利润分配后余额为 0。</div></div>';
+
+  html+='<div class="card"><h2>账号与云同步<small>'+(cloudOn()?('已登录 '+(DB.cloud.email||'')):'未开启')+'</small></h2>'+
+    '<div class="helptip">换设备、多人协作都靠云同步。开通与登录在「账号同步」页操作，这里只做入口。</div>'+
+    '<div class="fabline"><a class="btn mini" href="#/account">去账号同步</a></div></div>';
+
+  html+='<div class="card"><h2>导出与备份</h2>'+
+    '<div class="fabline"><button class="btn mini ghost" id="btnExpDetail">支出登记 CSV</button>'+
+    '<button class="btn mini ghost" id="btnExpMonth">月度汇总 CSV</button>'+
+    '<button class="btn mini ghost" id="btnExpYear">年度总表 CSV</button>'+
+    '<button class="btn mini" id="btnExpXlsx">完整账本 Excel</button>'+
+    '<button class="btn mini ghost" id="btnBackup">备份 JSON</button>'+
+    '<button class="btn mini ghost" id="btnRestore">恢复备份</button></div>'+
+    '<input id="fileRestore" type="file" accept=".json" style="display:none">'+
+    '<div class="helptip">没开云同步时，换手机靠 JSON 备份搬数据。当前本机 '+DB.entries.length+' 笔支出记录。</div></div>';
+  return html;
+}
+
+/* ---------- 支出登记（原账本的 14 张月度页） ---------- */
+function vReg(){
+  var m=state.month||curMonth();
+  var es=entriesOf(m).slice().sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
+  var groups={},order=[];
+  es.forEach(function(e){ if(!groups[e.date]){ groups[e.date]=[]; order.push(e.date); } groups[e.date].push(e); });
+  var html='<div class="card"><h2>'+m+' · 支出登记<small>'+es.length+' 笔</small></h2>'+
+    '<select id="selMonth">'+PERIOD.map(function(x){ return '<option value="'+x+'"'+(x===m?' selected':'')+'>'+x+'</option>'; }).join('')+'</select>'+
+    '<div class="fabline"><a class="btn mini ghost" href="#/add">＋ 记一笔</a></div>';
+  if(!es.length) html+='<div class="empty">这个月还没有逐笔支出</div>';
+  else{
+    order.forEach(function(d){
+      var daySum=groups[d].reduce(function(a,e){ return a+(e.category==='合伙人分配'?0:(+e.amount||0)); },0);
+      html+='<div class="dayhead" style="display:flex;justify-content:space-between;font-size:11.5px;color:#5B6F7C;padding:10px 0 4px;font-weight:600"><span>'+d+'</span><span>-'+money(daySum)+'</span></div>';
+      groups[d].forEach(function(e){
+        html+='<div class="list-item" data-id="'+e.id+'"><div><div class="t">'+esc(e.sub||e.category)+
+          (e.status==='未付'?'<span class="tag gray">未付</span>':'')+'</div>'+
+          '<div class="note">'+esc(e.category)+(e.category==='合伙人分配'?'（利润分配，不计支出）':'')+(e.payer?(' · '+esc(e.payer)):'')+(e.note?(' · '+esc(e.note)):'')+'</div></div>'+
+          '<div class="m money out">-'+money(Math.abs(e.amount))+'</div></div>';
+      });
+    });
+    html+='<div class="helptip">点条目可修改或删除。</div>';
+  }
+  // 分类小计
+  html+='<div class="subhead">固定支出实付</div>';
+  var cc=calc(m);
+  ACATS.forEach(function(cat){
+    var ov=cat==='酒店分成'?cc.ov.hotel:(cat==='花总分成'?cc.ov.hua:cc.ov.pay);
+    var cur=cat==='酒店分成'?cc.hotel:(cat==='花总分成'?cc.hua:cc.pay);
+    html+='<div class="row"><span class="l">'+cat+'<span class="tag'+(ov?'':' gray')+'">'+(ov?'实付':'计提')+'</span></span><span class="r">'+money(cur)+'</span></div>';
+  });
+  html+='<div class="subhead">其他支出分类</div>';
+  CATS.forEach(function(cat){ html+='<div class="row"><span class="l">'+cat+'</span><span class="r">'+money(entriesCat(m,cat))+'</span></div>'; });
+  html+='<div class="row total"><span class="l">其他支出合计</span><span class="r">'+money(otherOf(m))+'</span></div>';
+  html+='<div class="row total"><span class="l">本月支出合计</span><span class="r">'+money(cc.out)+'</span></div>';
+  html+='<div class="subhead">利润分配（不计支出）</div>'+
+    '<div class="row"><span class="l">合伙人分配登记</span><span class="r">'+money(distOf(m))+'</span></div>';
+  return html+'</div>';
+}
+
+/* ---------- 账号与云同步 ---------- */
+var SQLSETUP=[
+"-- 温德姆旅拍 · 随身账本 云端建表脚本",
+"-- Supabase 控制台 → SQL Editor → New query → 全贴入 → Run",
+"create table if not exists entries (",
+"  id text primary key, user_id uuid not null default auth.uid(),",
+"  date date not null, kind text not null check (kind in ('in','out')),",
+"  amount numeric(12,2) not null default 0, category text, sub text, payer text, status text, note text,",
+"  created_at timestamptz not null default now(), updated_at timestamptz not null default now());",
+"alter table entries enable row level security;",
+"drop policy if exists \"own entries\" on entries;",
+"create policy \"own entries\" on entries for all using (user_id = auth.uid()) with check (user_id = auth.uid());",
+"create index if not exists entries_user_date_idx on entries (user_id, date);",
+"",
+"create table if not exists ledger_settings (",
+"  user_id uuid primary key default auth.uid(), data jsonb not null default '{}'::jsonb,",
+"  updated_at timestamptz not null default now());",
+"alter table ledger_settings enable row level security;",
+"drop policy if exists \"own settings\" on ledger_settings;",
+"create policy \"own settings\" on ledger_settings for all using (user_id = auth.uid()) with check (user_id = auth.uid());",
+"grant select, insert, update, delete on entries to authenticated;",
+"grant select, insert, update, delete on ledger_settings to authenticated;",
+""
+].join("\n");
+function copyText(t,btn){
+  var done=function(){ if(btn){ var old=btn.textContent; btn.textContent='已复制'; setTimeout(function(){ btn.textContent=old; },1200); } };
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done).catch(function(){ fallback(); }); }
+  else fallback();
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.top='-200px';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ alert('复制失败，请手动选择文本'); }
+    document.body.removeChild(ta);
+  }
+}
+function remoteCount(){
+  if(!cloudOn()) return;
+  rest('GET','/rest/v1/entries?select=id').then(function(rows){
+    var el=document.getElementById('remoteCount'); if(el) el.textContent=(rows?rows.length:0)+' 笔';
+  }).catch(function(e){ var el=document.getElementById('remoteCount'); if(el) el.textContent='查询失败'; });
+}
+function vAccount(){
+  var c=DB.cloud, on=cloudOn();
+  var html='<div class="card"><h2>账号与云同步<small>'+(on?'已登录':'未登录')+'</small></h2>';
+  if(on){
+    html+='<div class="syncbar ok"><span>'+esc(c.email||'已登录')+'</span><span class="small">'+(c.uid?('ID '+c.uid.slice(0,8)):'')+'</span></div>'+
+      '<div class="row"><span class="l">本机记录</span><span class="r">'+DB.entries.length+' 笔</span></div>'+
+      '<div class="row"><span class="l">云端记录</span><span class="r" id="remoteCount">查询中…</span></div>'+
+      '<div class="row"><span class="l">上次同步</span><span class="r">'+(c.lastSync||'—')+'</span></div>'+
+      '<div class="row"><span class="l">服务器</span><span class="r small">'+esc((c.url||'').replace(/^https?:\/\//,''))+'</span></div>'+
+      '<div class="fabline"><button class="btn mini" id="btnAccSync">立即同步</button>'+
+      '<button class="btn mini ghost" id="btnAccLogout">退出登录</button></div>'+
+      '<div class="helptip">同一邮箱在手机、平板、电脑登录即为同一个账本；合并按条目更新时间，后改的覆盖先改的。换设备前先在旧设备点一次同步。免费版项目连续 7 天不访问会被暂停，每月打开一次即可。</div></div>';
+  } else {
+    html+='<div class="helptip">账号用的是你自己的 Supabase 免费项目（不经过第三方，数据只存在你的账号里）。三步开通，一次搞定，之后换设备只要登同一个邮箱。</div>'+
+      '<div class="subhead">第一步：建一个免费项目</div>'+
+      '<div class="helptip">打开 supabase.com → New project，区域选 Singapore（离国内最近）→ 建好后在 Project Settings → API 里复制 <b>Project URL</b> 和 <b>anon public key</b>。<br>免费版额度 500MB / 5 万月活，够用；2 个免费项目上限。</div>'+
+      '<div class="subhead">第二步：跑建表脚本</div>'+
+      '<div class="fabline"><button class="btn mini ghost" id="btnCopySql">复制建表 SQL</button></div>'+
+      '<div class="helptip">Supabase 左侧 SQL Editor → New query → 粘贴 → Run，看到 Success 即可。脚本会建 2 张表并开启行级权限，每人不互相看到对方数据。</div>'+
+      '<div class="subhead">第三步：填地址、注册登录</div>'+
+      '<label class="f">Project URL</label><input id="accUrl" type="text" placeholder="https://xxxx.supabase.co" value="'+esc(c.url)+'">'+
+      '<label class="f">anon public key</label><input id="accKey" type="text" placeholder="eyJhbGciOi..." value="'+esc(c.key)+'">'+
+      '<div class="fabline"><button class="btn mini ghost" id="btnSaveCfg">保存并测试连接</button></div>'+
+      '<div class="syncbar" id="cloudStatus">填好上面两项，再注册或登录</div>'+
+      '<label class="f">邮箱</label><input id="accEmail" type="email" placeholder="you@example.com" value="'+esc(c.email)+'">'+
+      '<label class="f">密码</label><input id="accPwd" type="password" placeholder="至少 6 位">'+
+      '<div class="fabline"><button class="btn mini" id="btnLogin">登录</button>'+
+      '<button class="btn mini ghost" id="btnSignup">注册</button>'+
+      '<button class="btn mini ghost" id="btnRecover">忘记密码</button></div>'+
+      '<div class="helptip">注册后如果开了邮箱确认，要去邮箱点确认链接再回来登录。登录成功后本机已有记录会自动并到云端。</div></div>';
+    html+='<div class="card"><h2>不用云同步也能用</h2><div class="helptip">不登录时数据只存在这台设备；在「参数设置 → 导出与备份」里导出 JSON，换设备再恢复即可。</div></div>';
+  }
+  return html+'</div>';
+}
+
+/* ---------- 交互 ---------- */
+function collectForm(){
+  var g=function(id){ var el=document.getElementById(id); return el?el.value:''; };
+  return {date:g('fDate')||todayStr(),amount:(g('fAmount')||'').trim(),category:g('fCat'),sub:(g('fSub')||'').trim(),payer:g('fPayer'),status:g('fStatus'),note:(g('fNote')||'').trim()};
+}
+function bind(){
+  var q=function(id){ return document.getElementById(id); };
+
+  // 通用单元格写入
+  document.querySelectorAll('[data-t]').forEach(function(el){
+    el.onchange=function(){
+      var t=el.getAttribute('data-t');
+      if(t==='rev'){
+        var m=el.getAttribute('data-m'), f=el.getAttribute('data-f');
+        DB.revenue[m]=DB.revenue[m]||{amount:0,orders:0,source:'收钱吧对账单',note:''};
+        DB.revenue[m][f]= f==='amount'? (+el.value||0) : (+el.value||0);
+        if(f==='amount'&&!DB.revenue[m].source) DB.revenue[m].source='收钱吧对账单';
+      } else if(t==='prm'){
+        var f2=el.getAttribute('data-f');
+        DB.settings[f2]= (f2==='months'||f2==='slots'||f2==='hotelRate'||f2==='huaRate'||f2==='targetMargin')? (+el.value||0) : el.value;
+        if(f2==='slots'){ while(DB.settings.staff.length<DB.settings.slots){ DB.settings.staff.push({name:'',identity:'员工',role:'',payType:'月薪 + 按单提成',salary:0,perUnit:0,revPct:0,note:''}); } }
+      } else if(t==='ptner'){
+        var i=+el.getAttribute('data-i'), f3=el.getAttribute('data-f');
+        DB.settings.partners[i][f3]= f3==='pct'? (+el.value||0) : el.value;
+      } else if(t==='stf'){
+        var j=+el.getAttribute('data-i'), f4=el.getAttribute('data-f');
+        var numf=(f4==='salary'||f4==='perUnit'||f4==='revPct');
+        DB.settings.staff[j][f4]= numf? (+el.value||0) : el.value;
+      } else if(t==='pnote'){
+        var mm=el.getAttribute('data-m'), nn=el.getAttribute('data-n');
+        DB.payrollNotes[mm]=DB.payrollNotes[mm]||{}; DB.payrollNotes[mm][nn]=el.value;
+      }
+      saveDB(); if(cloudOn()&&(t==='prm'||t==='ptner'||t==='stf'||t==='rev')) pushSettings();
+      render();
+    };
+  });
+
+  var catSel=q('fCat');
+  function fillAcc(){
+    var d=(q('fDate')&&q('fDate').value)||todayStr();
+    var cat=q('fCat').value, mm2=monthOf(d);
+    var v;
+    if(cat==='合伙人分配'){
+      var qr=quarterStats().rows.filter(function(x){ return mm2>=x.from&&mm2<=x.to; })[0];
+      v=qr?qr.unpaid:0;
+    } else { v=accVal(mm2,cat); }
+    if(q('fAmount')) q('fAmount').value=v||'';
+  }
+  function refreshHint(){
+    var d=(q('fDate')&&q('fDate').value)||todayStr();
+    var h=q('catHint'); if(h&&q('fCat')) h.innerHTML=catHint(q('fCat').value,monthOf(d));
+    var b=q('btnFillAcc'); if(b) b.onclick=fillAcc;
+  }
+  if(catSel){
+    catSel.onchange=refreshHint;
+    if(q('fDate')) q('fDate').onchange=refreshHint;
+    refreshHint();
+  }
+  if(q('btnSave')) q('btnSave').onclick=function(){
+    var f=collectForm();
+    if(!f.amount||isNaN(f.amount)||+f.amount<=0){ alert('金额要填一个大于 0 的数字'); return; }
+    if(!f.date){ alert('选个日期'); return; }
+    var now=Date.now();
+    if(state.editing&&state.editing.id){
+      var idx=DB.entries.findIndex(function(e){ return e.id===state.editing.id; });
+      if(idx>=0){ DB.entries[idx]=Object.assign(DB.entries[idx],f,{updatedAt:now}); pushEntry(DB.entries[idx]); }
+      state.editing=null;
+    } else {
+      var e={id:uid(),date:f.date,kind:'out',amount:+f.amount,category:f.category,sub:f.sub,payer:f.payer,status:f.status,note:f.note,createdAt:now,updatedAt:now};
+      DB.entries.push(e); pushEntry(e);
+    }
+    saveDB(); state.month=monthOf(f.date); state.view='reg'; location.hash='#/reg'; render();
+  };
+  if(q('btnCancel')) q('btnCancel').onclick=function(){ state.editing=null; render(); };
+  if(q('selMonth')) q('selMonth').onchange=function(){ state.month=q('selMonth').value; render(); };
+
+  document.querySelectorAll('.list-item').forEach(function(row){
+    row.onclick=function(){
+      var id=row.getAttribute('data-id');
+      var e=DB.entries.filter(function(x){ return x.id===id; })[0];
+      if(!e) return;
+      if(confirm('点「确定」修改这笔；点「取消」下一步可选删除。')){
+        state.editing=Object.assign({},e); state.view='add'; location.hash='#/add'; render();
+      } else if(confirm('删除这一笔 '+money(Math.abs(e.amount))+' 元？')){
+        DB.entries=DB.entries.filter(function(x){ return x.id!==id; });
+        delRemote(id); saveDB(); render();
+      }
+    };
+  });
+
+  document.querySelectorAll('.daybtn').forEach(function(b){
+    b.onclick=function(){ state.daySheet=b.getAttribute('data-name'); render(); };
+  });
+
+  // 云同步 / 账号
+  function cfg(){
+    var url=(q('accUrl').value||'').trim().replace(/\/+$/,''), key=(q('accKey').value||'').trim();
+    if(url&&!/^https?:\/\//.test(url)){ alert('项目网址要以 https:// 开头'); return false; }
+    DB.cloud.url=url; DB.cloud.key=key; saveDB(); return !!(url&&key);
+  }
+  if(q('btnSaveCfg')) q('btnSaveCfg').onclick=function(){
+    if(!cfg()){ syncStatus('err','网址和密钥都要填'); return; }
+    syncStatus('','正在连接…');
+    var h={'apikey':DB.cloud.key,'Authorization':'Bearer '+DB.cloud.key};
+    fetch(cUrl('/rest/v1/entries?select=id&limit=1'),{headers:h}).then(function(r){
+      return r.text().then(function(t){
+        if(r.status===200) syncStatus('ok','连接成功，表已建好，可以注册登录了');
+        else if(r.status===404) syncStatus('err','密钥对，但还没建表：Supabase → SQL Editor 跑一次建表脚本');
+        else if(r.status===401) syncStatus('err','密钥不对：确认复制的是 anon public / publishable key（eyJ 或 sb_publishable_ 开头），前后不要有空格或换行');
+        else syncStatus('err','连不上：HTTP '+r.status+' '+String(t).slice(0,80));
+      });
+    }).catch(function(e){ syncStatus('err','连不上：'+e.message+'（检查网址是否复制完整、是否带 https://）'); });
+  };
+  if(q('btnCopySql')) q('btnCopySql').onclick=function(){ copyText(SQLSETUP,q('btnCopySql')); };
+  if(q('btnLogin')) q('btnLogin').onclick=function(){
+    var em=(q('accEmail').value||'').trim(), pw=q('accPwd').value||'';
+    if(!em||!pw){ alert('填邮箱和密码'); return; }
+    if(!cfg()){ alert('先填项目网址和密钥并点保存'); return; }
+    syncStatus('','登录中…');
+    authReq('/auth/v1/token?grant_type=password',{email:em,password:pw}).then(function(j){
+      applySess(j); DB.cloud.email=em;
+      return fetch(cUrl('/auth/v1/user'),{headers:chdr()}).then(function(r){ return r.json(); }).then(function(u){ if(u&&u.id) afterAuth(u.id); return syncNow(true); });
+    }).then(function(){ render(); }).catch(function(err){ syncStatus('err','登录失败：'+err.message); });
+  };
+  if(q('btnSignup')) q('btnSignup').onclick=function(){
+    var em=(q('accEmail').value||'').trim(), pw=q('accPwd').value||'';
+    if(!em||!pw||pw.length<6){ alert('邮箱必填，密码至少 6 位'); return; }
+    if(!cfg()){ alert('先填项目网址和密钥并点保存'); return; }
+    authReq('/auth/v1/signup',{email:em,password:pw}).then(function(j){
+      if(!j.access_token){ syncStatus('','注册成功，去邮箱点确认链接，再回来登录'); return; }
+      applySess(j); DB.cloud.email=em;
+      return fetch(cUrl('/auth/v1/user'),{headers:chdr()}).then(function(r){ return r.json(); }).then(function(u){ if(u&&u.id) afterAuth(u.id); return syncNow(true); }).then(function(){ render(); });
+    }).catch(function(err){ syncStatus('err','注册失败：'+err.message); });
+  };
+  if(q('btnRecover')) q('btnRecover').onclick=function(){
+    var em=(q('accEmail').value||'').trim();
+    if(!em){ alert('先填邮箱'); return; }
+    if(!cfg()){ alert('先填项目网址和密钥'); return; }
+    authReq('/auth/v1/recover',{email:em}).then(function(){ syncStatus('ok','重置邮件已发，去邮箱点链接改密码'); })
+      .catch(function(err){ syncStatus('err','发送失败：'+err.message); });
+  };
+  if(q('btnAccSync')) q('btnAccSync').onclick=function(){ syncNow(true); setTimeout(remoteCount,1200); };
+  if(q('btnAccLogout')) q('btnAccLogout').onclick=function(){
+    if(!confirm('退出登录？本机数据保留，重新登录会再合并一次')) return;
+    DB.cloud.at='';DB.cloud.rt='';DB.cloud.uid='';DB.cloud.email=''; saveDB(); render();
+  };
+  if(q('btnSync')) q('btnSync').onclick=function(){ syncNow(true); };
+  if(q('btnLogout')) q('btnLogout').onclick=function(){ if(!confirm('退出登录？本机数据保留')) return; DB.cloud.at='';DB.cloud.rt='';DB.cloud.uid=''; DB.cloud.email=''; saveDB(); render(); };
+
+  // 导出备份
+  if(q('btnExpDetail')) q('btnExpDetail').onclick=expDetail;
+  if(q('btnExpMonth')) q('btnExpMonth').onclick=expMonth;
+  if(q('btnExpYear')) q('btnExpYear').onclick=expYear;
+  if(q('btnExpXlsx')) q('btnExpXlsx').onclick=expXlsx;
+  if(q('btnBackup')) q('btnBackup').onclick=function(){ download('旅拍账本备份-'+todayStr()+'.json',JSON.stringify({v:4,exportedAt:new Date().toISOString(),entries:DB.entries,revenue:DB.revenue,daily:DB.daily,settings:DB.settings},null,1)); };
+  if(q('btnRestore')) q('btnRestore').onclick=function(){ q('fileRestore').click(); };
+  if(q('fileRestore')) q('fileRestore').onchange=function(ev){
+    var f=ev.target.files[0]; if(!f) return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var d=JSON.parse(rd.result);
+        if(!d.entries) throw new Error('文件里没有 entries');
+        if(!confirm('用备份覆盖本机？'+DB.entries.length+' 笔将替换为 '+d.entries.length+' 笔')) return;
+        DB.entries=d.entries; if(d.revenue) DB.revenue=d.revenue; if(d.daily) DB.daily=d.daily; if(d.settings) DB.settings=d.settings;
+        DB.seeded=true; saveDB(); alert('已恢复'); render();
+      }catch(e){ alert('恢复失败：'+e.message); }
+    };
+    rd.readAsText(f);
+  };
+}
+
+/* ---------- 导出完整 Excel ---------- */
+function sheetOf(aoa,widths){
+  var ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols']=widths.map(function(w){ return {wch:w}; });
+  var ref=XLSX.utils.decode_range(ws['!ref']);
+  for(var r=1;r<=ref.e.r;r++) for(var c=0;c<=ref.e.c;c++){
+    var cell=ws[XLSX.utils.encode_cell({r:r,c:c})];
+    if(cell&&cell.t==='n'&&!cell.z) cell.z='#,##0.00;-#,##0.00;"-"';
+  }
+  return ws;
+}
+function expXlsx(){
+  if(!window.XLSX){ alert('导出组件没加载成功，检查网络后重试'); return; }
+  var wb=XLSX.utils.book_new(), st=DB.settings;
+  var p=[['项目','值'],['核算期',PERIOD[0]+' 至 '+PERIOD[PERIOD.length-1]],['月份数',PERIOD.length],
+    ['酒店分成比例',(+st.hotelPct||0)+'%'],['花总分成比例',(+st.huaPct||0)+'%'],['目标净利率',(+st.targetMargin||0)+'%'],['',''],['合伙人','比例']];
+  (st.partners||[]).forEach(function(x){ p.push([x.name,x.pct+'%']); });
+  p.push(['',''],['员工','工资 / 提成方式']);
+  (st.staff||[]).forEach(function(x){ p.push([x.name,(+x.salary||0)+' / '+(x.payType||'')+' '+(+((x.payType||'').indexOf('按营业额')>=0?x.revPct:x.perUnit)||0)]); });
+  XLSX.utils.book_append_sheet(wb, sheetOf(p,[16,44]), '参数设置');
+  var ys=[]; PERIOD.forEach(function(m){ var y=m.slice(0,4); if(ys.indexOf(y)<0) ys.push(y); });
+  var ya=[['年份','月份数','订单数','营业额','酒店分成','花总分成','人员工资','其他支出','支出合计','净利润','净利率%','累计净利润','合伙人应分']];
+  ys.forEach(function(y){ var v=yearStats(y), last=PERIOD.filter(function(m){ return m.slice(0,4)===y; }).slice(-1)[0];
+    ya.push([y,v.months,v.orders,v.inc,v.hotel,v.hua,v.pay,v.other,v.out,v.net,v.inc>0?+(v.net/v.inc*100).toFixed(2):0,cumNet(last),0]); });
+  var t=allTotals();
+  ya.push(['合计',PERIOD.length,t.orders,t.inc,t.hotel,t.hua,t.pay,t.other,t.out,t.net,t.inc>0?+(t.net/t.inc*100).toFixed(2):0,t.net,+(quarterStats().all.due).toFixed(2)]);
+  XLSX.utils.book_append_sheet(wb, sheetOf(ya,[8,8,8,13,11,11,11,11,12,12,9,13,12]), '年度总表');
+  var ma=[['月份','营业额','订单数','酒店分成','花总分成','人员工资','其他支出','支出合计','净利润','净利率%','分配计提','分配后余额','累计净利润']];
+  PERIOD.forEach(function(m){ var c=calc(m);
+    ma.push([m,c.inc,c.orders,c.hotel,c.hua,c.pay,c.other,c.out,c.net,c.inc>0?+(c.margin).toFixed(2):'',c.paSum,c.left,cumNet(m)]); });
+  ma.push(['合计',t.inc,t.orders,t.hotel,t.hua,t.pay,t.other,t.out,t.net,t.inc>0?+(t.net/t.inc*100).toFixed(2):'',0,0,t.net]);
+  XLSX.utils.book_append_sheet(wb, sheetOf(ma,[9,13,8,11,11,11,11,12,12,9,11,12,13]), '月度汇总');
+  var q=quarterStats(), paNames=(st.partners||[]).map(function(x){ return x.name+' '+x.pct+'%'; });
+  var qa=[['季度','月份区间','月数','净利润','季末累计','可分配基数','应分配'].concat(paNames).concat(['累计应分配','本季已登记','累计已登记','应分未付','期末未分配','备注'])];
+  q.rows.concat([q.all]).forEach(function(x){
+    var note=x.unpaid>0.01?'有应分未付':(x.endCum<0?'累计亏损未弥补':'已结清');
+    qa.push([x.name,x.from+'~'+x.to,x.months,x.net,x.endCum,x.base,x.due].concat(x.pa.map(function(y){ return y.amt; })).concat([x.cumDue,x.paid,x.cumPaid,x.unpaid,x.left,note]));
+  });
+  XLSX.utils.book_append_sheet(wb, sheetOf(qa,[11,24,7,12,12,12,12].concat(paNames.map(function(){ return 11; })).concat([12,11,12,11,13,16])), '分季度分配');
+  var ra=[['月份','营业额','订单数','客单价','备注']];
+  PERIOD.forEach(function(m){ var r=revOf(m); if(+r.amount||+r.orders) ra.push([m,+r.amount||0,+r.orders||0,(+r.orders>0?+(+r.amount/+r.orders).toFixed(2):0),r.note||'']); });
+  XLSX.utils.book_append_sheet(wb, sheetOf(ra,[9,13,8,11,24]), '收入明细');
+  var ea=[['日期','类别','明细科目','金额','支付人','支付状态','是否分配','备注']];
+  DB.entries.slice().sort(function(a,b){ return a.date<b.date?-1:1; }).forEach(function(e){
+    ea.push([e.date,e.category,e.sub,+e.amount||0,e.payer,e.status,(e.category==='合伙人分配'?'是':''),e.note]);
+  });
+  XLSX.utils.book_append_sheet(wb, sheetOf(ea,[11,14,18,12,11,11,9,26]), '支出明细');
+  var pr=[['月份','姓名','身份','单数/业绩','工资','提成','应发合计']];
+  PERIOD.forEach(function(m){ payrollOf(m).rows.forEach(function(r){ var x=r.p;
+    pr.push([m,r.st.name,r.st.identity||'员工',x.pieces,x.salary,x.comm,x.sum]); }); });
+  XLSX.utils.book_append_sheet(wb, sheetOf(pr,[9,10,10,11,11,11,12]), '员工与薪酬');
+  var names=(st.staff||[]).filter(isEmployee).map(function(x){ return x.name; });
+  var da=[['日期'].concat(names).concat(['合计'])];
+  PERIOD.forEach(function(m){ var rec=DB.daily[m]||{}; Object.keys(rec).sort().forEach(function(d){
+    var row=[d],sum=0; names.forEach(function(n){ var v=+(rec[d][n]||0); row.push(v); sum+=v; }); row.push(sum); da.push(row); }); });
+  XLSX.utils.book_append_sheet(wb, sheetOf(da,[11].concat(names.map(function(){ return 10; })).concat([9])), '业绩日台账');
+  XLSX.writeFile(wb,'温德姆旅拍账本-完整-'+todayStr()+'.xlsx');
+}
+
+/* ---------- CSV ---------- */
+function csvCell(v){ v=(v==null?'':String(v)); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function download(name,text){
+  var blob=new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800);
+}
+function expDetail(){
+  var rows=[['日期','类别','明细科目','金额','支付人','支付状态','备注']];
+  DB.entries.slice().sort(function(a,b){ return a.date<b.date?-1:1; }).forEach(function(e){
+    rows.push([e.date,e.category,e.sub,'-'+money(Math.abs(e.amount)),e.payer,e.status,e.note]);
+  });
+  download('旅拍账本-支出登记-'+todayStr()+'.csv',rows.map(function(r){ return r.map(csvCell).join(','); }).join('\n'));
+}
+function expMonth(){
+  var rows=[['月份','营业额','订单数','酒店分成','花总分成','人员工资','其他支出','支出合计','净利润','净利率','分配合计','分配后余额']];
+  PERIOD.forEach(function(m){
+    var c=calc(m);
+    rows.push([m,money(c.inc),c.orders,money(c.hotel),money(c.hua),money(c.pay),money(c.other),money(c.out),money(c.net),pct(c.margin),money(c.paSum),money(c.left)]);
+  });
+  var t=allTotals();
+  rows.push(['合计',money(t.inc),t.orders,money(t.hotel),money(t.hua),money(t.pay),money(t.other),money(t.out),money(t.net),t.inc>0?pct(t.net/t.inc*100):'—',money(0),money(0)]);
+  download('旅拍账本-月度汇总-'+todayStr()+'.csv',rows.map(function(r){ return r.map(csvCell).join(','); }).join('\n'));
+}
+function expYear(){
+  var rows=[['月份','订单数','营业额','支出合计','净利润','净利率','累计净利润']];
+  PERIOD.forEach(function(m){ var c=calc(m); rows.push([m,c.orders,money(c.inc),money(c.out),money(c.net),c.inc>0?pct(c.margin):'—',money(cumNet(m))]); });
+  var t=allTotals();
+  rows.push(['合计',t.orders,money(t.inc),money(t.out),money(t.net),t.inc>0?pct(t.net/t.inc*100):'—',money(t.net)]);
+  download('旅拍账本-年度总表-'+todayStr()+'.csv',rows.map(function(r){ return r.map(csvCell).join(','); }).join('\n'));
+}
+
+/* ---------- 启动 ---------- */
+function boot(){
+  var h=(location.hash||'#/add').replace('#/','');
+  state.view=TABS.some(function(t){ return t.id===h; })?h:'add';
+  loadDB(); state.month=curMonth();
+  render();
+  if(cloudOn()) setTimeout(function(){ syncNow(); },400);
+  window.addEventListener('focus',function(){ if(cloudOn()) syncNow(); });
+  window.addEventListener('hashchange',function(){
+    var v=(location.hash||'#/add').replace('#/','');
+    if(TABS.some(function(t){ return t.id===v; })){ state.view=v; state.editing=null; render(); }
+  });
+}
+boot();
+</script>
+</body>
+</html>
