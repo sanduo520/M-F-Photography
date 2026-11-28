@@ -77,10 +77,6 @@ input:focus,select:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0
 .fabline{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .acc{border-bottom:1px dotted #9AAAB6;padding-bottom:1px}
 </style>
-<meta name="theme-color" content="#0f7b6c">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="茉菲账本">
 </head>
 <body>
 <div class="hd">
@@ -118,7 +114,7 @@ function buildPeriod(from,to){
   return a;
 }
 var CATS=['道具','餐食','交通差旅','报销','其他杂项'];
-var ACATS=['酒店分成','花总分成','人员工资'];
+var ACATS=['酒店分成','外部分成','人员工资'];
 var ALL_CATS=ACATS.concat(CATS);
 var PCATS=['合伙人分配'];
 var DAYS_IN={}; PERIOD.forEach(function(m){ var y=+m.slice(0,4), mm=+m.slice(5,7); DAYS_IN[m]=new Date(y,mm,0).getDate(); });
@@ -129,7 +125,7 @@ function defSettings(){
     hotel:'肇庆温德姆酒店', channel:'花总',
     startDate:'2026-11-01', endDate:'2027-12-31',
     months:14, slots:8,
-    hotelRate:20, huaRate:10, targetMargin:20,
+    hotelRate:20, extName:'花总', extRate:10, targetMargin:20,
     partners:[
       {name:'许三多',pct:70,note:'摄影师 / 项目负责人'},
       {name:'安娜',pct:30,note:'选片师 / 项目负责人'}
@@ -155,6 +151,8 @@ function mount(p){
   DB.entries=p.entries; DB.revenue=p.revenue; DB.daily=p.daily;
   DB.payrollNotes=p.payrollNotes||(p.payrollNotes={});
   DB.settings=p.params;
+  if(DB.settings){ if(DB.settings.extRate===undefined) DB.settings.extRate=(DB.settings.huaRate===undefined?10:DB.settings.huaRate); if(DB.settings.extName===undefined) DB.settings.extName='花总'; }
+  (p.entries||[]).forEach(function(e){ if(e.category==='花总分成') e.category='外部分成'; });
   PERIOD=buildPeriod(p.from,p.to);
   DAYS_IN={}; PERIOD.forEach(function(m){ var y=+m.slice(0,4), mm=+m.slice(5,7); DAYS_IN[m]=new Date(y,mm,0).getDate(); });
   if(PERIOD.indexOf(state.month)<0) state.month=curMonth();
@@ -243,14 +241,18 @@ function revOf(m){ return DB.revenue[m]||{amount:0,orders:0,source:'收钱吧对
 function entriesOf(m){ return DB.entries.filter(function(e){ return monthOf(e.date)===m; }); }
 function entriesCat(m,cat){ return entriesOf(m).filter(function(e){ return e.kind==='out'&&e.category===cat; }).reduce(function(a,e){ return a+(+e.amount||0); },0); }
 function otherOf(m){ return entriesOf(m).filter(function(e){ return e.kind==='out'&&CATS.indexOf(e.category)>=0; }).reduce(function(a,e){ return a+(+e.amount||0); },0); }
-function paidOf(m,cat){ return Math.round(entriesCat(m,cat)*100)/100; }
+function paidOf(m,cat){ var v=entriesCat(m,cat); if(cat==='外部分成') v+=entriesCat(m,'花总分成'); return Math.round(v*100)/100; }
+function extNameVal(){ var s=DB.settings||{}; return (s.extName||'').trim(); }
+function extLabel(){ var n=extNameVal(); return n? ('外部分成（'+n+'）') : '外部分成'; }
+function extCollabel(){ return '外部分成'; }
+function extRate(){ var s=DB.settings||{}; return s.extRate===undefined? (+s.huaRate||0) : (+s.extRate||0); }
 function accruedOf(m){
   var st=DB.settings, inc=+revOf(m).amount||0;
   return {hotel:Math.round(inc*(+st.hotelRate||0)/100*100)/100,
-          hua:Math.round(inc*(+st.huaRate||0)/100*100)/100,
+          hua:Math.round(inc*extRate()/100*100)/100,
           pay:payrollOf(m).total};
 }
-function accVal(m,cat){ var a=accruedOf(m); return cat==='酒店分成'?a.hotel:(cat==='花总分成'?a.hua:a.pay); }
+function accVal(m,cat){ var a=accruedOf(m); return cat==='酒店分成'?a.hotel:((cat==='外部分成'||cat==='花总分成')?a.hua:a.pay); }
 function distOf(m){ return entriesOf(m).filter(function(e){ return e.kind==='out'&&e.category==='合伙人分配'; }).reduce(function(a,e){ return a+(+e.amount||0); },0); }
 function isEmployee(st){ return !!(st.name && st.identity!=='合伙人'); }
 function staffByName(name){ return (DB.settings.staff||[]).filter(function(s){ return s.name===name; })[0]; }
@@ -277,7 +279,7 @@ function calc(m){
   var r=revOf(m), inc=+r.amount||0, orders=+r.orders||0;
   var st=DB.settings;
   var acc=accruedOf(m);
-  var ph=paidOf(m,'酒店分成'), pu=paidOf(m,'花总分成'), pw=paidOf(m,'人员工资');
+  var ph=paidOf(m,'酒店分成'), pu=paidOf(m,'外部分成'), pw=paidOf(m,'人员工资');
   var hotel=ph>0?ph:acc.hotel, hua=pu>0?pu:acc.hua, pay=pw>0?pw:acc.pay;
   var other=Math.round(otherOf(m)*100)/100;
   var out=Math.round((hotel+hua+pay+other)*100)/100;
@@ -449,9 +451,9 @@ function catHint(cat,m){
     return '<div class="helptip">这笔计入「'+m+'」的 <b>'+cat+'</b>，汇总进「其他支出」。</div>';
   }
   var a=accVal(m,cat), c=calc(m);
-  var ov=cat==='酒店分成'?c.ov.hotel:(cat==='花总分成'?c.ov.hua:c.ov.pay);
-  var cur=cat==='酒店分成'?c.hotel:(cat==='花总分成'?c.hua:c.pay);
-  var how=cat==='人员工资'?'按员工「月薪 + 提成」自动计提':('按本月营业额 '+(cat==='酒店分成'?DB.settings.hotelRate:DB.settings.huaRate)+'% 自动计提');
+  var ov=cat==='酒店分成'?c.ov.hotel:((cat==='外部分成'||cat==='花总分成')?c.ov.hua:c.ov.pay);
+  var cur=cat==='酒店分成'?c.hotel:((cat==='外部分成'||cat==='花总分成')?c.hua:c.pay);
+  var how=cat==='人员工资'?'按员工「月薪 + 提成」自动计提':('按本月营业额 '+(cat==='酒店分成'?DB.settings.hotelRate:extRate())+'% 自动计提');
   return '<div class="helptip">'+how+'，本月应计 <b>'+money(a)+'</b> 元。'+
     (ov?('已按实付登记 <b>'+money(cur)+'</b> 元，账本按实付计。'):'')+
     '<br>这里记的是<b>实际支付</b>：填了金额就覆盖当月计提，不填则维持自动计提。</div>'+
@@ -480,8 +482,8 @@ function vAdd(){
     '<div class="helptip">收入不在这里记（收入在「收入明细」按月填营业额 + 单数）。固定支出填实付金额后，支出明细、月度支出汇总、年度总表、月度汇总、净利润全部自动按实付重算。</div></div>'+
     '<div class="card"><h2>本月支出<small>'+c.m+'</small></h2>'+
     ACATS.map(function(cat){
-      var ov=cat==='酒店分成'?c.ov.hotel:(cat==='花总分成'?c.ov.hua:c.ov.pay);
-      var cur=cat==='酒店分成'?c.hotel:(cat==='花总分成'?c.hua:c.pay);
+      var ov=cat==='酒店分成'?c.ov.hotel:((cat==='外部分成'||cat==='花总分成')?c.ov.hua:c.ov.pay);
+      var cur=cat==='酒店分成'?c.hotel:((cat==='外部分成'||cat==='花总分成')?c.hua:c.pay);
       return '<div class="row"><span class="l">'+cat+'<span class="tag'+(ov?'':' gray')+'">'+(ov?'实付':'计提')+'</span></span><span class="r">'+money(cur)+'</span></div>';
     }).join('')+
     '<div class="subhead">其他支出</div>'+
@@ -683,7 +685,7 @@ function vYear(){
   var t=allTotals(), tot=t;
   var kpis=[
     ['营业额合计（元）',money(t.inc),'收入明细月度营业额合计'],
-    ['支出合计（元）',money(t.out),'酒店 + 花总 + 人员工资 + 其他支出'],
+    ['支出合计（元）',money(t.out),'酒店 + '+extCollabel()+' + 人员工资 + 其他支出'],
     ['净利润（元）',money(t.net),'营业额 − 支出合计'],
     ['净利率',t.inc>0?pct(t.net/t.inc*100):'—','净利润 ÷ 营业额'],
     ['订单总数（单）',num0(t.orders),'收入明细「单数」合计'],
@@ -692,7 +694,7 @@ function vYear(){
     ['月均净利润（元/月）',money(t.net/(DB.settings.months||14)),'净利润 ÷ 核算月数'],
     ['单均净利润（元/单）',t.orders>0?money(t.net/t.orders):'—','净利润 ÷ 订单总数'],
     ['酒店分成合计（元）',money(t.hotel),'按当月营业额 '+(DB.settings.hotelRate)+'% 计提，有实付登记则取实付'],
-    ['花总分成合计（元）',money(t.hua),'按当月营业额 '+(DB.settings.huaRate)+'% 计提，有实付登记则取实付'],
+    [extLabel()+'合计（元）',money(t.hua),'按当月营业额 '+extRate()+'% 计提，有实付登记则取实付'],
     ['人员工资合计（元）',money(t.pay),'全员月薪 + 提成（不含合伙人），有实付登记则取实付'],
     ['其他支出合计（元）',money(t.other),'道具 / 餐食 / 交通差旅 / 报销 / 其他杂项'],
     ['目标净利率',DB.settings.targetMargin+'%','立项目标'],
@@ -734,7 +736,7 @@ function vYear(){
   html+='<div class="card"><h2>四、支出构成<small>按类别</small></h2>'+
     '<div class="wide"><div class="wt" style="grid-template-columns:1fr 92px 66px 66px">'+
     '<div class="h">支出类别</div><div class="h n">金额</div><div class="h n">占支出</div><div class="h n">占营业额</div>'+
-    [['酒店营业额分成（'+DB.settings.hotelRate+'%）',t.hotel],['花总营业额分成（'+DB.settings.huaRate+'%）',t.hua],['人员工资',t.pay],['其他支出',t.other]].map(function(x){
+    [['酒店营业额分成（'+DB.settings.hotelRate+'%）',t.hotel],[extLabel()+'（'+extRate()+'%）',t.hua],['人员工资',t.pay],['其他支出',t.other]].map(function(x){
       return '<div>'+x[0]+'</div><div class="n">'+money(x[1])+'</div><div class="n">'+(t.out?pct(x[1]/t.out*100):'—')+'</div><div class="n">'+(t.inc?pct(x[1]/t.inc*100):'—')+'</div>';
     }).join('')+
     '<div class="tot">合计</div><div class="n tot">'+money(t.out)+'</div><div class="n tot">'+(t.out?'100.0%':'—')+'</div><div class="n tot">'+(t.inc?pct(t.out/t.inc*100):'—')+'</div>'+
@@ -760,7 +762,7 @@ function vYear(){
     '1. 核算期间 '+PERIOD[0]+'-01 至 '+PERIOD[PERIOD.length-1]+'-31，共 '+PERIOD.length+' 个自然月。<br>'+
     '2. 收入口径：营业额 = 当月收钱吧实收合计，按月记一笔总账。<br>'+
     '3. 人员口径：许三多（摄影师）、安娜（选片师）为合伙人，不领工资，只参与净利润分配；员工（化妆师、助理等）计月薪 + 提成。<br>'+
-    '4. 支出填报：「记一笔」可登记全部支出——酒店分成、花总分成、人员工资、道具、餐食、交通差旅、报销、其他杂项。前三类填了实付金额即覆盖当月自动计提，不填则维持计提；后五类计入其他支出。<br>'+
+    '4. 支出填报：「记一笔」可登记全部支出——酒店分成、外部分成、人员工资、道具、餐食、交通差旅、报销、其他杂项。前三类填了实付金额即覆盖当月自动计提，不填则维持计提；后五类计入其他支出。<br>'+
     '5. 净利润 = 营业额 − 支出合计；负号显示即亏损，亏损月份合伙人分配为 0。<br>'+
     '6. 固定支出按每月 15 日计提，与逐笔支出的实际付款日无关。<br>'+
     '7. 合伙人按季度结算：按自然季度划分（首尾不足一季按实际月份），每季先弥补前期累计亏损（含期初结转），剩余部分再按各合伙人比例分配，详见「六、分季度净利润分配」。<br>'+
@@ -798,7 +800,7 @@ function vExp(){
   var tot=allTotals();
   var html='<div class="card"><h2>支出明细 · 月度支出总账<small>每月一行</small></h2>'+
     '<div class="wide"><div class="wt" style="grid-template-columns:34px 66px repeat(4,86px) 92px">'+
-    '<div class="h">序号</div><div class="h">月份</div><div class="h n">酒店分成</div><div class="h n">花总分成</div><div class="h n">人员工资</div><div class="h n">其他支出</div><div class="h n">支出合计</div>';
+    '<div class="h">序号</div><div class="h">月份</div><div class="h n">酒店分成</div><div class="h n">'+extCollabel()+'</div><div class="h n">人员工资</div><div class="h n">其他支出</div><div class="h n">支出合计</div>';
   PERIOD.forEach(function(m,i){
     var c=calc(m);
     html+='<div>'+(i+1)+'</div><div>'+m+'</div><div class="n'+(c.ov.hotel?'':' acc')+'">'+money(c.hotel)+'</div><div class="n'+(c.ov.hua?'':' acc')+'">'+money(c.hua)+'</div><div class="n'+(c.ov.pay?'':' acc')+'">'+money(c.pay)+'</div>'+
@@ -806,7 +808,7 @@ function vExp(){
       '<div class="n">'+money(c.other)+'</div><div class="n '+(c.out?'':'')+'">'+money(c.out)+'</div>';
   });
   html+='<div class="tot">合计</div><div class="tot">'+PERIOD.length+' 个月</div><div class="n tot">'+money(tot.hotel)+'</div><div class="n tot">'+money(tot.hua)+'</div><div class="n tot">'+money(tot.pay)+'</div><div class="n tot">'+money(tot.other)+'</div><div class="n tot">'+money(tot.out)+'</div></div></div>'+
-    '<div class="helptip">酒店 / 花总按营业额自动计提，人员工资按「员工与薪酬」计提；三者若在「记一笔」登记了实付，则以实付为准。带虚线下划线 = 自动计提，无下划线 = 已按实付登记。其他支出明细在「支出登记」逐笔维护。<b>合伙人季度分配属利润分配，不计入本表支出。</b></div></div>'+
+    '<div class="helptip">酒店 / '+extCollabel()+' 按营业额自动计提，人员工资按「员工与薪酬」计提；三者若在「记一笔」登记了实付，则以实付为准。带虚线下划线 = 自动计提，无下划线 = 已按实付登记。其他支出明细在「支出登记」逐笔维护。<b>合伙人季度分配属利润分配，不计入本表支出。</b></div></div>'+
     '<div class="card"><h2>按类别看其他支出<small>'+PERIOD.length+' 个月合计</small></h2>'+
     CATS.map(function(cat){
       var v=PERIOD.reduce(function(a,m){ return a+entriesCat(m,cat); },0);
@@ -820,7 +822,7 @@ function vExp(){
 function vMexp(){
   var html='<div class="card"><h2>月度支出汇总<small>登记笔数 + 五类明细</small></h2>'+
     '<div class="wide"><div class="wt" style="grid-template-columns:66px 50px repeat(3,74px) repeat(5,64px) 76px">'+
-    '<div class="h">月份</div><div class="h n">笔数</div><div class="h n">酒店</div><div class="h n">花总</div><div class="h n">工资</div>'+
+    '<div class="h">月份</div><div class="h n">笔数</div><div class="h n">酒店</div><div class="h n">'+extCollabel()+'</div><div class="h n">工资</div>'+
     CATS.map(function(c){ return '<div class="h n">'+c+'</div>'; }).join('')+'<div class="h n">其他小计</div>';
   var T={cnt:0,hotel:0,hua:0,pay:0,others:0};
   CATS.forEach(function(c){ T[c]=0; });
@@ -834,7 +836,7 @@ function vMexp(){
   html+='<div class="tot">合计</div><div class="n tot">'+T.cnt+'</div><div class="n tot">'+money(T.hotel)+'</div><div class="n tot">'+money(T.hua)+'</div><div class="n tot">'+money(T.pay)+'</div>';
   CATS.forEach(function(cat){ html+='<div class="n tot">'+money(T[cat])+'</div>'; });
   html+='<div class="n tot">'+money(T.others)+'</div></div></div>'+
-    '<div class="helptip">固定支出三列（酒店 / 花总 / 工资）默认按规则自动计提；在「记一笔」登记实付后以实付为准（无虚线下划线即实付）。五类明细来自逐笔记录。</div></div>';
+    '<div class="helptip">固定支出三列（酒店 / '+extCollabel()+' / 工资）默认按规则自动计提；在「记一笔」登记实付后以实付为准（无虚线下划线即实付）。五类明细来自逐笔记录。</div></div>';
   return html;
 }
 
@@ -923,7 +925,7 @@ function vMonthly(){
     ['订单数（单）',function(c){ return num0(c.orders); }],
     ['营业额（实收，元）',function(c){ return money(c.inc); }],
     ['酒店营业额分成',function(c){ return money(c.hotel); }],
-    ['花总营业额分成',function(c){ return money(c.hua); }],
+    [extLabel(),function(c){ return money(c.hua); }],
     ['人员工资',function(c){ return money(c.pay); }],
     ['其他支出',function(c){ return money(c.other); }],
     ['支出合计',function(c){ return money(c.out); }],
@@ -939,7 +941,7 @@ function vMonthly(){
     html+='<div class="k">'+it[0]+'</div>';
     PERIOD.forEach(function(m){ html+='<div class="n">'+it[1](calc(m))+'</div>'; });
   });
-  html+='</div></div><div class="helptip">净利润 = 营业额 − （酒店分成 + 花总分成 + 人员工资 + 其他支出）。</div></div>';
+  html+='</div></div><div class="helptip">净利润 = 营业额 − （酒店分成 + '+extCollabel()+' + 人员工资 + 其他支出）。</div></div>';
 
   html+='<div class="card"><h2>二、合伙人净利润分配<small>按当月净利润计提</small></h2><div class="wide">'+
     '<div class="wt" style="grid-template-columns:118px repeat('+PERIOD.length+',68px)">'+
@@ -991,18 +993,22 @@ function vParams(){
     '<div><label class="f">在册人员额度</label><input data-t="prm" data-f="slots" type="number" value="'+s.slots+'"></div></div>'+
     '<div class="helptip">结算口径：收入与支出按自然月汇总；固定支出每月 15 日计提；业绩按日登记。</div></div>';
 
-  html+='<div class="card"><h2>二、分成与目标比例</h2>'+
-    '<div class="grid3"><div><label class="f">酒店分成（%）</label><input data-t="prm" data-f="hotelRate" type="number" step="0.1" value="'+s.hotelRate+'"></div>'+
-    '<div><label class="f">花总分成（%）</label><input data-t="prm" data-f="huaRate" type="number" step="0.1" value="'+s.huaRate+'"></div>'+
+  html+='<div class="card"><h2>二、分成与目标比例<small>外部分成方名称、比例都可改</small></h2>'+
+    '<div class="grid2"><div><label class="f">酒店分成（%）</label><input data-t="prm" data-f="hotelRate" type="number" step="0.1" value="'+s.hotelRate+'"></div>'+
+    '<div><label class="f">酒店外部分成方（名称）</label><input data-t="prm" data-f="extName" value="'+esc(s.extName||'')+'" placeholder="如：花总 / 某某传媒"></div>'+
+    '<div><label class="f">外部分成比例（%）</label><input data-t="prm" data-f="extRate" type="number" step="0.1" value="'+extRate()+'"></div>'+
     '<div><label class="f">目标净利率（%）</label><input data-t="prm" data-f="targetMargin" type="number" step="0.1" value="'+s.targetMargin+'"></div></div>'+
-    '<div class="helptip">酒店与花总均按「当月实收营业额」计提；修改后全表自动重算。</div></div>';
+    '<div class="helptip">外部分成（'+(extNameVal()||'未命名外部方')+'）与酒店分成均按「当月实收营业额」计提，改比例后全表自动重算；名称只影响显示。</div></div>';
 
-  html+='<div class="card"><h2>三、合伙人净利润分配</h2>'+
+  var paSum=(s.partners||[]).reduce(function(a,p){ return a+(+p.pct||0); },0);
+  html+='<div class="card"><h2>三、合伙人净利润分配<small>名单可增删，合计须为 100%</small></h2>'+
     (s.partners||[]).map(function(p,i){
-      return '<div class="grid2" style="margin-bottom:6px"><div><label class="f">合伙人 '+(i+1)+'</label><input data-t="ptner" data-i="'+i+'" data-f="name" value="'+esc(p.name)+'"></div>'+
-        '<div><label class="f">占比（%）</label><input data-t="ptner" data-i="'+i+'" data-f="pct" type="number" step="0.1" value="'+p.pct+'"></div></div>';
+      return '<div class="grid3" style="margin-bottom:6px"><div><label class="f">合伙人 '+(i+1)+'</label><input data-t="ptner" data-i="'+i+'" data-f="name" value="'+esc(p.name)+'"></div>'+
+        '<div><label class="f">占比（%）</label><input data-t="ptner" data-i="'+i+'" data-f="pct" type="number" step="0.1" value="'+p.pct+'"></div>'+
+        '<div><label class="f">&nbsp;</label><button class="btn mini ghost" data-pdel="'+i+'" style="width:100%;margin-top:4px">删除</button></div></div>';
     }).join('')+
-    '<div class="helptip">合计 '+((s.partners||[]).reduce(function(a,p){return a+(+p.pct||0);},0))+'%（须为 100%）；合伙人不领基本工资。</div></div>';
+    '<div class="fabline"><button class="btn mini ghost" id="btnAddPartner">＋ 添加合伙人</button></div>'+
+    '<div class="helptip">当前合计 <b'+(Math.abs(paSum-100)>0.01?' style="color:#B3541E"':'')+'>'+paSum+'%</b>（须为 100%，不足或超出会进「未分配（留存）」）；合伙人不领基本工资。名单增删后，月表、总表、分季度分配按新名单自动重算。</div></div>';
 
   html+='<div class="card"><h2>四、人员名单<small>合伙人 + 员工，共 '+(s.slots)+' 个空位</small></h2>'+
     '<div class="helptip">身份填「合伙人」或「员工」；计薪方式只有员工用得上：月薪 + 按单提成 / 月薪 + 营业额提成 / 纯月薪。</div>';
@@ -1024,7 +1030,7 @@ function vParams(){
 
   html+='<div class="card"><h2>五、口径说明</h2><div class="helptip">'+
     '1. 本页比例与人员为立项确认的初始设定，修改后全表自动联动。<br>'+
-    '2. 酒店 20% 与花总 10% 按营业额计提，不按净利润。<br>'+
+    '2. 酒店 '+s.hotelRate+'% 与'+extLabel()+' '+extRate()+'% 按营业额计提，不按净利润。<br>'+
     '3. 员工薪酬不在本页算：月薪与单笔提成在这里维护，实际发放金额见「员工与薪酬」。<br>'+
     '4. 人员增补：直接在空行填姓名即可，不影响已有数据。<br>'+
     '5. 合伙人占比合计 100% 时，净利润分配后余额为 0。</div></div>';
@@ -1072,8 +1078,8 @@ function vReg(){
   html+='<div class="subhead">固定支出实付</div>';
   var cc=calc(m);
   ACATS.forEach(function(cat){
-    var ov=cat==='酒店分成'?cc.ov.hotel:(cat==='花总分成'?cc.ov.hua:cc.ov.pay);
-    var cur=cat==='酒店分成'?cc.hotel:(cat==='花总分成'?cc.hua:cc.pay);
+    var ov=cat==='酒店分成'?cc.ov.hotel:((cat==='外部分成'||cat==='花总分成')?cc.ov.hua:cc.ov.pay);
+    var cur=cat==='酒店分成'?cc.hotel:((cat==='外部分成'||cat==='花总分成')?cc.hua:cc.pay);
     html+='<div class="row"><span class="l">'+cat+'<span class="tag'+(ov?'':' gray')+'">'+(ov?'实付':'计提')+'</span></span><span class="r">'+money(cur)+'</span></div>';
   });
   html+='<div class="subhead">其他支出分类</div>';
@@ -1182,7 +1188,7 @@ function bind(){
         if(f==='amount'&&!DB.revenue[m].source) DB.revenue[m].source='收钱吧对账单';
       } else if(t==='prm'){
         var f2=el.getAttribute('data-f');
-        DB.settings[f2]= (f2==='months'||f2==='slots'||f2==='hotelRate'||f2==='huaRate'||f2==='targetMargin')? (+el.value||0) : el.value;
+        DB.settings[f2]= (f2==='months'||f2==='slots'||f2==='hotelRate'||f2==='extRate'||f2==='targetMargin')? (+el.value||0) : el.value;
         if(f2==='slots'){ while(DB.settings.staff.length<DB.settings.slots){ DB.settings.staff.push({name:'',identity:'员工',role:'',payType:'月薪 + 按单提成',salary:0,perUnit:0,revPct:0,note:''}); } }
         if(f2==='startDate'&&DB.settings.startDate) cur().from=String(DB.settings.startDate).slice(0,7);
         if(f2==='endDate'&&DB.settings.endDate) cur().to=String(DB.settings.endDate).slice(0,7);
@@ -1201,6 +1207,20 @@ function bind(){
       }
       saveDB(); if(cloudOn()&&(t==='prm'||t==='ptner'||t==='stf'||t==='rev')) pushSettings();
       render();
+    };
+  });
+
+  if(q('btnAddPartner')) q('btnAddPartner').onclick=function(){
+    DB.settings.partners=DB.settings.partners||[];
+    DB.settings.partners.push({name:'新合伙人',pct:0,note:''});
+    saveDB(); if(cloudOn()) pushSettings(); render();
+  };
+  document.querySelectorAll('[data-pdel]').forEach(function(el){
+    el.onclick=function(){
+      var i=+el.getAttribute('data-pdel');
+      var nm=((DB.settings.partners||[])[i]||{}).name||'';
+      if(!confirm('删除合伙人「'+nm+'」？')) return;
+      DB.settings.partners.splice(i,1); saveDB(); if(cloudOn()) pushSettings(); render();
     };
   });
 
@@ -1403,19 +1423,19 @@ function expXlsx(){
   if(!window.XLSX){ alert('导出组件没加载成功，检查网络后重试'); return; }
   var wb=XLSX.utils.book_new(), st=DB.settings;
   var p=[['项目','值'],['核算期',PERIOD[0]+' 至 '+PERIOD[PERIOD.length-1]],['月份数',PERIOD.length],
-    ['酒店分成比例',(+st.hotelPct||0)+'%'],['花总分成比例',(+st.huaPct||0)+'%'],['目标净利率',(+st.targetMargin||0)+'%'],['',''],['合伙人','比例']];
+    ['酒店分成比例',(+st.hotelRate||0)+'%'],['外部分成方名称',st.extName||''],[extLabel()+'比例',extRate()+'%'],['目标净利率',(+st.targetMargin||0)+'%'],['',''],['合伙人','比例']];
   (st.partners||[]).forEach(function(x){ p.push([x.name,x.pct+'%']); });
   p.push(['',''],['员工','工资 / 提成方式']);
   (st.staff||[]).forEach(function(x){ p.push([x.name,(+x.salary||0)+' / '+(x.payType||'')+' '+(+((x.payType||'').indexOf('按营业额')>=0?x.revPct:x.perUnit)||0)]); });
   XLSX.utils.book_append_sheet(wb, sheetOf(p,[16,44]), '参数设置');
   var ys=[]; PERIOD.forEach(function(m){ var y=m.slice(0,4); if(ys.indexOf(y)<0) ys.push(y); });
-  var ya=[['年份','月份数','订单数','营业额','酒店分成','花总分成','人员工资','其他支出','支出合计','净利润','净利率%','累计净利润','合伙人应分']];
+  var ya=[['年份','月份数','订单数','营业额','酒店分成','外部分成','人员工资','其他支出','支出合计','净利润','净利率%','累计净利润','合伙人应分']];
   ys.forEach(function(y){ var v=yearStats(y), last=PERIOD.filter(function(m){ return m.slice(0,4)===y; }).slice(-1)[0];
     ya.push([y,v.months,v.orders,v.inc,v.hotel,v.hua,v.pay,v.other,v.out,v.net,v.inc>0?+(v.net/v.inc*100).toFixed(2):0,cumNet(last),0]); });
   var t=allTotals();
   ya.push(['合计',PERIOD.length,t.orders,t.inc,t.hotel,t.hua,t.pay,t.other,t.out,t.net,t.inc>0?+(t.net/t.inc*100).toFixed(2):0,t.net,+(quarterStats().all.due).toFixed(2)]);
   XLSX.utils.book_append_sheet(wb, sheetOf(ya,[8,8,8,13,11,11,11,11,12,12,9,13,12]), '年度总表');
-  var ma=[['月份','营业额','订单数','酒店分成','花总分成','人员工资','其他支出','支出合计','净利润','净利率%','分配计提','分配后余额','累计净利润']];
+  var ma=[['月份','营业额','订单数','酒店分成','外部分成','人员工资','其他支出','支出合计','净利润','净利率%','分配计提','分配后余额','累计净利润']];
   PERIOD.forEach(function(m){ var c=calc(m);
     ma.push([m,c.inc,c.orders,c.hotel,c.hua,c.pay,c.other,c.out,c.net,c.inc>0?+(c.margin).toFixed(2):'',c.paSum,c.left,cumNet(m)]); });
   ma.push(['合计',t.inc,t.orders,t.hotel,t.hua,t.pay,t.other,t.out,t.net,t.inc>0?+(t.net/t.inc*100).toFixed(2):'',0,0,t.net]);
@@ -1462,7 +1482,7 @@ function expDetail(){
   download('旅拍账本-支出登记-'+todayStr()+'.csv',rows.map(function(r){ return r.map(csvCell).join(','); }).join('\n'));
 }
 function expMonth(){
-  var rows=[['月份','营业额','订单数','酒店分成','花总分成','人员工资','其他支出','支出合计','净利润','净利率','分配合计','分配后余额']];
+  var rows=[['月份','营业额','订单数','酒店分成','外部分成','人员工资','其他支出','支出合计','净利润','净利率','分配合计','分配后余额']];
   PERIOD.forEach(function(m){
     var c=calc(m);
     rows.push([m,money(c.inc),c.orders,money(c.hotel),money(c.hua),money(c.pay),money(c.other),money(c.out),money(c.net),pct(c.margin),money(c.paSum),money(c.left)]);
