@@ -84,7 +84,7 @@ input:focus,select:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0
 </head>
 <body>
 <div class="hd">
-  <div class="bar"><h1>肇庆温德姆酒店 · 旅拍项目年度账本</h1><div class="sub" id="topSub">2026-11-01 至 2027-12-31 · 人民币元</div></div>
+  <div class="bar"><h1 id="topTitle">旅拍账本</h1><div class="sub" id="topSub">2026-11-01 至 2027-12-31 · 人民币元</div></div>
   <div class="tabstrip" id="tabstrip"></div>
 </div>
 <main class="wrap" id="app"></main>
@@ -108,9 +108,15 @@ var TABS=[
   {id:'monthly',name:'月度汇总'},
   {id:'params',name:'参数设置'},
   {id:'reg',name:'支出登记'},
+  {id:'projects',name:'项目与门店'},
   {id:'account',name:'账号同步'}
 ];
-var PERIOD=(function(){ var a=['2026-11','2026-12']; for(var m=1;m<=12;m++) a.push('2027-'+(m<10?'0'+m:''+m)); return a; })();
+var PERIOD=[];
+function buildPeriod(from,to){
+  var a=[], y=+String(from).slice(0,4), m=+String(from).slice(5,7), ey=+String(to).slice(0,4), em=+String(to).slice(5,7);
+  while(y<ey || (y===ey && m<=em)){ a.push(y+'-'+(m<10?'0'+m:''+m)); m++; if(m>12){ m=1; y++; } }
+  return a;
+}
 var CATS=['道具','餐食','交通差旅','报销','其他杂项'];
 var ACATS=['酒店分成','花总分成','人员工资'];
 var ALL_CATS=ACATS.concat(CATS);
@@ -134,10 +140,47 @@ function defSettings(){
 function blankStaff(n){ var a=[]; for(var i=0;i<n;i++) a.push({name:'',identity:'员工',role:'',payType:'月薪 + 按单提成',salary:0,perUnit:0,revPct:0,note:''}); return a; }
 
 var DB=null;
-var state={view:'add',month:null,editing:null,daySheet:null};
+var state={view:'add',month:null,editing:null,daySheet:null,newP:null,pJump:false};
+
+function newProject(o){
+  return {id:o.id||('p'+Date.now().toString(36)), name:o.name||'未命名账本', store:o.store||'',
+    from:o.from, to:o.to, opening:+o.opening||0,
+    params:Object.assign(defSettings(),o.params||{}),
+    entries:o.entries||[], revenue:o.revenue||{}, daily:o.daily||{}, payrollNotes:o.payrollNotes||{} };
+}
+function cur(){ var a=(DB&&DB.projects)||[]; return a.filter(function(p){ return p.id===DB.activeId; })[0]||a[0]; }
+function mount(p){
+  if(!p) return;
+  DB.activeId=p.id;
+  DB.entries=p.entries; DB.revenue=p.revenue; DB.daily=p.daily;
+  DB.payrollNotes=p.payrollNotes||(p.payrollNotes={});
+  DB.settings=p.params;
+  PERIOD=buildPeriod(p.from,p.to);
+  DAYS_IN={}; PERIOD.forEach(function(m){ var y=+m.slice(0,4), mm=+m.slice(5,7); DAYS_IN[m]=new Date(y,mm,0).getDate(); });
+  if(PERIOD.indexOf(state.month)<0) state.month=curMonth();
+}
+function pStats(p){
+  var keep=DB.activeId, km=state.month;
+  mount(p);
+  var t=allTotals(), q=quarterStats(), endCum=cumNet(PERIOD[PERIOD.length-1]);
+  var back=DB.projects.filter(function(x){ return x.id===keep; })[0]||DB.projects[0];
+  mount(back); state.month=km;
+  return {id:p.id,name:p.name,store:p.store,from:p.from,to:p.to,inc:t.inc,out:t.out,net:t.net,orders:t.orders,
+    due:q.all.due,paid:q.all.paid,unpaid:q.all.unpaid,endCum:endCum,opening:+p.opening||0,entries:p.entries.length};
+}
+function shiftProject(id,d){ var i=DB.projects.findIndex(function(x){ return x.id===id; }); if(i<0) return; var p=DB.projects.splice(i,1)[0]; DB.projects.splice(Math.max(0,i+d),0,p); saveDB(); }
+function periodLabel(p){ return p.from.slice(0,7)+' ~ '+p.to.slice(0,7); }
 
 function loadDB(){
   try{ var r=localStorage.getItem(LS); if(r) DB=JSON.parse(r); }catch(e){ DB=null; }
+  if(DB&&DB.projects&&DB.projects.length){
+    if(!DB.activeId) DB.activeId=DB.projects[0].id;
+    mount(DB.projects.filter(function(p){ return p.id===DB.activeId; })[0]||DB.projects[0]);
+    if(!DB.cloud) DB.cloud={url:'',key:'',email:'',uid:'',at:'',rt:'',exp:0,lastSync:''};
+    if(!DB.ownerUid) DB.ownerUid='';
+    if(!DB.seeded) seed();
+    return;
+  }
   if(!DB||!DB.entries){
     DB={ entries:[], revenue:{}, daily:{}, payrollNotes:{}, settings:defSettings(),
          cloud:{url:'',key:'',email:'',uid:'',at:'',rt:'',exp:0,lastSync:''}, seeded:false };
@@ -157,10 +200,23 @@ function loadDB(){
   if(!DB.revenue) DB.revenue={};
   if(!DB.daily) DB.daily={};
   if(!DB.payrollNotes) DB.payrollNotes={};
-  if(!DB.cloud) DB.cloud={url:'',key:'',email:'',uid:'',at:'',rt:'',exp:0,lastSync:''};
+  // 旧单账本 → 项目化
+  var legacy=newProject({id:'p1',name:DB.settings.project||'肇庆温德姆酒店 · 旅拍项目',store:DB.settings.hotel||'肇庆温德姆酒店',
+    from:DB.settings.startDate?String(DB.settings.startDate).slice(0,7):'2026-11',
+    to:DB.settings.endDate?String(DB.settings.endDate).slice(0,7):'2027-12',opening:0,
+    params:DB.settings,entries:DB.entries||[],revenue:DB.revenue||{},daily:DB.daily||{},payrollNotes:DB.payrollNotes||{}});
+  DB.projects=[legacy]; DB.activeId=legacy.id; DB.ownerUid=DB.ownerUid||'';
+  mount(legacy);
   if(!DB.seeded){ seed(); }
 }
-function saveDB(){ try{ localStorage.setItem(LS,JSON.stringify(DB)); }catch(e){ alert('本机写入失败：'+e.message); } }
+function saveDB(){
+  try{
+    var snap={v:5,activeId:DB.activeId,cloud:DB.cloud,ownerUid:DB.ownerUid,seeded:DB.seeded,
+      projects:DB.projects.map(function(p){ return {id:p.id,name:p.name,store:p.store,from:p.from,to:p.to,opening:+p.opening||0,
+        params:p.params,entries:p.entries,revenue:p.revenue,daily:p.daily,payrollNotes:p.payrollNotes||{}}; })};
+    localStorage.setItem(LS,JSON.stringify(snap));
+  }catch(e){ alert('本机写入失败：'+e.message); }
+}
 function seed(){
   var now=Date.now();
   SEED.forEach(function(s,i){
@@ -175,6 +231,10 @@ function pct(n){ return (Number(n)||0).toFixed(1)+'%'; }
 function pad(n){ return n<10?('0'+n):(''+n); }
 function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function monthOf(d){ return String(d).slice(0,7); }
+function nextMonth(m){ var y=+String(m).slice(0,4), mo=+String(m).slice(5,7)+1; if(mo>12){ mo=1; y++; } return y+'-'+(mo<10?'0'+mo:''+mo); }
+function plusMonths(m,n){ var y=+String(m).slice(0,4), mo=+String(m).slice(5,7)-1+n; y+=Math.floor(mo/12); mo=((mo%12)+12)%12; return y+'-'+((mo+1)<10?'0'+(mo+1):''+(mo+1)); }
+function defDate(){ var t=todayStr(); if(t<PERIOD[0]+'-01') return PERIOD[0]+'-01';
+  var last=PERIOD[PERIOD.length-1]; if(t>last+'-31') return last+'-28'; return t; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function curMonth(){ var cm=monthOf(todayStr()); return PERIOD.indexOf(cm)>=0?cm:PERIOD[PERIOD.length-1]; }
 
@@ -234,7 +294,7 @@ function calc(m){
     count:entriesOf(m).filter(function(e){ return e.kind==='out'; }).length};
 }
 function cumNet(m){
-  var i=PERIOD.indexOf(m), s=0;
+  var i=PERIOD.indexOf(m), s=+(cur()&&cur().opening)||0;
   for(var k=0;k<=i;k++) s+=calc(PERIOD[k]).net;
   return Math.round(s*100)/100;
 }
@@ -284,17 +344,37 @@ function syncNow(manual){
     rest('GET','/rest/v1/ledger_settings?select=data&user_id=eq.'+DB.cloud.uid)
   ]).then(function(res){
     var rows=res[0]||[], map={};
-    DB.entries.forEach(function(e){ map[e.id]=e; });
+    DB.projects.forEach(function(p){ p.entries.forEach(function(e){ map[e.id]={e:e,p:p}; }); });
     rows.forEach(function(r){
       var e={id:r.id,date:String(r.date).slice(0,10),kind:r.kind,amount:+r.amount||0,category:r.category||'',sub:r.sub||'',payer:r.payer||'',status:r.status||'',note:r.note||'',createdAt:Date.parse(r.created_at||r.updated_at||Date.now()),updatedAt:Date.parse(r.updated_at||Date.now())};
-      if(!map[e.id]){ DB.entries.push(e); map[e.id]=e; } else if(e.updatedAt>map[e.id].updatedAt){ Object.assign(map[e.id],e); }
+      var pid=r.project_id||'', hit=map[e.id];
+      if(hit){ if(e.updatedAt>hit.e.updatedAt) Object.assign(hit.e,e); }
+      else{
+        var p=DB.projects.filter(function(x){ return x.id===pid; })[0];
+        if(!p&&pid){ p=newProject({id:pid,name:'未命名账本',store:'',from:PERIOD[0],to:PERIOD[PERIOD.length-1]}); DB.projects.push(p); }
+        if(!p) p=cur();
+        p.entries.push(e); map[e.id]={e:e,p:p};
+      }
     });
     var remote=res[1]&&res[1][0]&&res[1][0].data;
-    if(remote){ DB.settings=Object.assign(DB.settings,remote); if(remote.revenue) DB.revenue=Object.assign(DB.revenue,remote.revenue); if(remote.daily) DB.daily=Object.assign(DB.daily,remote.daily); }
+    if(remote&&remote.projects){
+      remote.projects.forEach(function(rp){
+        var lp=DB.projects.filter(function(x){ return x.id===rp.id; })[0];
+        if(!lp){ lp=newProject({id:rp.id,name:rp.name,store:rp.store,from:rp.from,to:rp.to,opening:rp.opening}); DB.projects.push(lp); }
+        lp.name=rp.name||lp.name; lp.store=rp.store||lp.store; lp.from=rp.from||lp.from; lp.to=rp.to||lp.to;
+        lp.opening=+rp.opening||0;
+        if(rp.params) lp.params=Object.assign(lp.params,rp.params);
+        lp.revenue=Object.assign(lp.revenue||{},rp.revenue||{});
+        lp.daily=Object.assign(lp.daily||{},rp.daily||{});
+      });
+      mount(DB.projects.filter(function(p){ return p.id===DB.activeId; })[0]||DB.projects[0]);
+    } else if(remote&&remote.hotelRate!==undefined){
+      DB.settings=Object.assign(DB.settings,remote); if(remote.revenue) DB.revenue=Object.assign(DB.revenue,remote.revenue); if(remote.daily) DB.daily=Object.assign(DB.daily,remote.daily);
+    }
     saveDB();
     var push=[];
     if(DB.entries.length) push.push(rest('POST','/rest/v1/entries?on_conflict=id',DB.entries.map(function(e){
-      return {id:e.id,user_id:DB.cloud.uid,date:e.date,kind:e.kind,amount:+e.amount||0,category:e.category||'',sub:e.sub||'',payer:e.payer||'',status:e.status||'',note:e.note||'',updated_at:new Date(e.updatedAt||Date.now()).toISOString()};
+      return {id:e.id,user_id:DB.cloud.uid,project_id:cur().id,date:e.date,kind:e.kind,amount:+e.amount||0,category:e.category||'',sub:e.sub||'',payer:e.payer||'',status:e.status||'',note:e.note||'',updated_at:new Date(e.updatedAt||Date.now()).toISOString()};
     }),{'Prefer':'resolution=merge-duplicates,return=minimal'}));
     push.push(pushSettings());
     return Promise.all(push);
@@ -308,19 +388,21 @@ function afterAuth(uid){
   DB.cloud.uid=uid;
   if(prev && prev!==uid && DB.entries.length){
     if(!confirm('本机有 '+DB.entries.length+' 笔记录，属于另一个账号。\n确定 = 并入当前账号；取消 = 清空本机，只拉云端数据')){
-      DB.entries=[]; DB.revenue={}; DB.daily={};
+      DB.projects.forEach(function(p){ p.entries=[]; p.revenue={}; p.daily={}; });
+      mount(cur());
     }
   }
   DB.ownerUid=uid; saveDB();
 }
 function pushSettings(){
   if(!cloudOn()) return Promise.resolve();
-  var payload=Object.assign({},DB.settings,{revenue:DB.revenue,daily:DB.daily});
+  var payload={activeId:DB.activeId,projects:DB.projects.map(function(p){
+    return {id:p.id,name:p.name,store:p.store,from:p.from,to:p.to,opening:+p.opening||0,params:p.params,revenue:p.revenue,daily:p.daily}; })};
   return rest('POST','/rest/v1/ledger_settings?on_conflict=user_id',[{user_id:DB.cloud.uid,data:payload,updated_at:new Date().toISOString()}],{'Prefer':'resolution=merge-duplicates,return=minimal'});
 }
 function pushEntry(e){
   if(!cloudOn()) return;
-  rest('POST','/rest/v1/entries?on_conflict=id',[{id:e.id,user_id:DB.cloud.uid,date:e.date,kind:e.kind,amount:+e.amount||0,category:e.category||'',sub:e.sub||'',payer:e.payer||'',status:e.status||'',note:e.note||'',updated_at:new Date(e.updatedAt||Date.now()).toISOString()}],{'Prefer':'resolution=merge-duplicates,return=minimal'})
+  rest('POST','/rest/v1/entries?on_conflict=id',[{id:e.id,user_id:DB.cloud.uid,project_id:(cur()&&cur().id)||'',date:e.date,kind:e.kind,amount:+e.amount||0,category:e.category||'',sub:e.sub||'',payer:e.payer||'',status:e.status||'',note:e.note||'',updated_at:new Date(e.updatedAt||Date.now()).toISOString()}],{'Prefer':'resolution=merge-duplicates,return=minimal'})
     .then(function(){ DB.cloud.lastSync=new Date().toLocaleString('zh-CN',{hour12:false}).slice(5,16); saveDB(); })
     .catch(function(err){ syncStatus('err','这笔没传上去：'+err.message); });
 }
@@ -333,7 +415,10 @@ function renderTabs(){
   var on=el.querySelector('a.on'); if(on&&on.scrollIntoView) try{ on.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){}
 }
 function render(){
-  document.getElementById('topSub').textContent='2026-11-01 至 2027-12-31 · 仅人民币元 · 两位合伙人 70/30';
+  var pj=(DB&&cur())||{name:'旅拍账本',from:'2026-11',to:'2027-12',params:{}};
+  var tt=document.getElementById('topTitle'); if(tt) tt.textContent=pj.name;
+  var pa=(DB.settings.partners||[]).map(function(x){ return x.name+' '+x.pct+'%'; }).join(' / ');
+  document.getElementById('topSub').textContent=PERIOD[0]+' 至 '+PERIOD[PERIOD.length-1]+' · 人民币元'+(pa?(' · '+pa):'');
   renderTabs();
   var app=document.getElementById('app'), v=state.view;
   if(v==='add') app.innerHTML=vAdd();
@@ -346,6 +431,7 @@ function render(){
   else if(v==='monthly') app.innerHTML=vMonthly();
   else if(v==='params') app.innerHTML=vParams();
   else if(v==='account') app.innerHTML=vAccount();
+  else if(v==='projects') app.innerHTML=vProjects();
   else app.innerHTML=vReg();
   bind();
   if(state.daySheet) openDaySheet(state.daySheet);
@@ -374,7 +460,7 @@ function catHint(cat,m){
     '<div class="fabline" style="margin-top:6px"><button class="btn mini ghost" id="btnFillAcc" type="button">带入应计 '+money(a)+'</button></div>';
 }
 function vAdd(){
-  var m=state.editing||{date:todayStr(),amount:'',category:'道具',sub:'',payer:'许三多',status:'已付',note:''};
+  var m=state.editing||{date:defDate(),amount:'',category:'道具',sub:'',payer:'许三多',status:'已付',note:''};
   var mm=monthOf(m.date), c=calc(mm);
   var opt=function(x){ return '<option'+(x===m.category?' selected':'')+'>'+x+'</option>'; };
   return '<div class="card"><h2>'+(state.editing?'修改这一笔':'记一笔')+'<small>'+mm+' 已记 '+c.count+' 笔</small></h2>'+
@@ -426,13 +512,13 @@ function yearStats(y){
 }
 /* ---------- 分季度分配（先弥补累计亏损，再分配；实际付出去记「记一笔」） ---------- */
 function quarterDefs(){
-  return [
-    {name:'2026 Q4',ms:['2026-11','2026-12']},
-    {name:'2027 Q1',ms:['2027-01','2027-02','2027-03']},
-    {name:'2027 Q2',ms:['2027-04','2027-05','2027-06']},
-    {name:'2027 Q3',ms:['2027-07','2027-08','2027-09']},
-    {name:'2027 Q4',ms:['2027-10','2027-11','2027-12']}
-  ];
+  var map={}, order=[];
+  PERIOD.forEach(function(m){
+    var y=m.slice(0,4), q=Math.floor((+m.slice(5,7)-1)/3)+1, k=y+' Q'+q;
+    if(!map[k]){ map[k]={name:k,ms:[]}; order.push(k); }
+    map[k].ms.push(m);
+  });
+  return order.map(function(k){ return map[k]; });
 }
 function quarterStats(){
   var cumDue=0, cumPaid=0;
@@ -497,6 +583,79 @@ function quarterBlock(){
     '<div class="helptip">口径：<b>应分配 = (季末累计净利润 − 累计应分配) × 比例</b>，负数取 0，即先弥补前期亏损，剩余部分才分。<b>已登记 = 本季在「记一笔 → 合伙人分配」登记的实付金额</b>；付完款登记后，期末未分配自动归零，下一季可分配基数归 0，不会再重复分配同一笔利润。合计行「待支付」为正说明还有该分未付的钱。</div></div>';
   return html;
 }
+
+/* ---------- 项目与门店 ---------- */
+function storeTotals(rows){
+  var by={};
+  rows.forEach(function(r){ var k=r.store||'未分门店'; var o=by[k]; if(!o){ o=by[k]={store:k,inc:0,out:0,net:0,due:0,paid:0,n:0}; }
+    o.inc+=r.inc; o.out+=r.out; o.net+=r.net; o.due+=r.due; o.paid+=r.paid; o.n++; });
+  Object.keys(by).forEach(function(k){ var o=by[k]; ['inc','out','net','due','paid'].forEach(function(x){ o[x]=Math.round(o[x]*100)/100; }); });
+  return Object.keys(by).map(function(k){ return by[k]; });
+}
+function vProjects(){
+  var rows=DB.projects.map(pStats), total={inc:0,out:0,net:0,due:0,paid:0};
+  rows.forEach(function(r){ total.inc+=r.inc; total.out+=r.out; total.net+=r.net; total.due+=r.due; total.paid+=r.paid; });
+  var html='<div class="card"><h2>账本列表<small>'+rows.length+' 本</small></h2>';
+  rows.forEach(function(r,i){
+    var isOn=(r.id===DB.activeId);
+    html+='<div class="row" style="align-items:flex-start;padding:10px 0"><span class="l" style="flex:1">'+
+      '<div style="font-size:13.5px;color:'+(isOn?'var(--blue)':'var(--ink)')+';font-weight:600">'+esc(r.name)+(isOn?'<span class="tag">当前</span>':'')+'</div>'+
+      '<div class="small">'+esc(r.store||'')+' · '+periodLabel(r)+' · '+(r.entries||0)+' 笔</div>'+
+      '<div class="small">营业额 '+money(r.inc)+' · 支出 '+money(r.out)+' · 净利润 '+money(r.net)+'</div>'+
+      (r.opening?('<div class="small">期初结转 '+money(r.opening)+'</div>'):'')+
+      '</span><span class="r" style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">'+
+      (isOn?'':'<button class="btn mini ghost" data-use="'+r.id+'">切换</button>')+
+      '<button class="btn mini ghost" data-up="'+r.id+'">↑</button>'+
+      (rows.length>1?'<button class="btn mini danger" data-del="'+r.id+'">删</button>':'')+
+      '</span></div>';
+  });
+  html+='<div class="helptip">切换后，记一笔、明细、汇总都会按所选账本的账期重新计算；各账本的数据互不影响。</div></div>';
+
+  // 新建
+  if(!state.newP){
+    html+='<div class="card"><h2>新建账本<small>按年度 / 按门店</small></h2>'+
+      '<div class="helptip">到 2028 年就在同门店下新建一本「2028 年度账本」，期初结转自动接上上年末累计；开了新店就再建一本，之后在下面汇总里一起看。</div>'+
+      '<div class="fabline"><button class="btn" id="btnNewP">新建一本账本</button></div></div>';
+  } else {
+    var d=state.newP;
+    html+='<div class="card"><h2>新建账本<small>填四项就够</small></h2>'+
+      '<label class="f">门店 / 项目名称</label><input id="npStore" type="text" placeholder="例：肇庆温德姆酒店" value="'+esc(d.store)+'">'+
+      '<label class="f">账本名称（留空自动生成）</label><input id="npName" type="text" placeholder="例：肇庆温德姆 2028 年度账本" value="'+esc(d.name)+'">'+
+      '<div class="grid2"><div><label class="f">起始月</label><input id="npFrom" type="month" value="'+d.from+'"></div>'+
+      '<div><label class="f">结束月</label><input id="npTo" type="month" value="'+d.to+'"></div></div>'+
+      '<label class="f">期初累计结转（上年亏损为正结转，填负数）</label><input id="npOpen" type="number" step="0.01" inputmode="decimal" placeholder="0.00" value="'+(d.opening===''?'':d.opening)+'">'+
+      '<div class="fabline"><button class="btn" id="btnCreateP">建好，开始记</button>'+
+      '<button class="btn ghost" id="btnCancelP">取消</button>'+
+      '<button class="btn ghost" id="btnYearP">按自然年填好日期</button></div>'+
+      '<div class="helptip">参数（分成比例、合伙人、员工）默认沿用当前账本，建好后到「参数设置」按需改。</div></div>';
+  }
+
+  // 多店汇总
+  var st=storeTotals(rows);
+  html+='<div class="card"><h2>多店汇总<small>所有账本合计</small></h2>'+
+    '<div class="wide"><div class="wt" style="grid-template-columns:96px repeat(2,74px) 86px 72px 72px">'+
+    '<div class="h">门店</div><div class="h n">账本</div><div class="h n">营业额</div><div class="h n">支出合计</div><div class="h n">净利润</div><div class="h n">应分未付</div>';
+  st.forEach(function(g){
+    html+='<div>'+esc(g.store)+'</div><div class="n">'+g.n+'</div><div class="n">'+money(g.inc)+'</div><div class="n">'+money(g.out)+'</div>'+
+      '<div class="n'+(g.net<0?' money out':'')+'">'+money(g.net)+'</div><div class="n">'+money(Math.round((g.due-g.paid)*100)/100)+'</div>';
+  });
+  html+='<div class="tot">合计</div><div class="n tot">'+rows.length+'</div><div class="n tot">'+money(total.inc)+'</div><div class="n tot">'+money(total.out)+'</div>'+
+    '<div class="n tot'+(total.net<0?' money out':'')+'">'+money(total.net)+'</div><div class="n tot">'+money(Math.round((total.due-total.paid)*100)/100)+'</div></div></div>'+
+    '<div class="helptip">各账本的净利润按自身账期累计，并计入各自的期初结转；跨门店合计只做参考，不互相抵补亏损。</div></div>';
+
+  // 明细对照
+  html+='<div class="card"><h2>账本对照<small>逐本看</small></h2>'+
+    '<div class="wide"><div class="wt" style="grid-template-columns:130px 110px repeat(3,80px) 80px">'+
+    '<div class="h">账本</div><div class="h">账期</div><div class="h n">营业额</div><div class="h n">净利润</div><div class="h n">期末累计</div><div class="h n">应分未付</div>';
+  rows.forEach(function(r){
+    html+='<div>'+esc(r.name)+'</div><div>'+periodLabel(r)+'</div><div class="n">'+money(r.inc)+'</div>'+
+      '<div class="n'+(r.net<0?' money out':'')+'">'+money(r.net)+'</div><div class="n'+(r.endCum<0?' money out':'')+'">'+money(r.endCum)+'</div>'+
+      '<div class="n">'+money(Math.round((r.due-r.paid)*100)/100)+'</div>';
+  });
+  html+='</div></div></div>';
+  return html;
+}
+
 /* ---------- 年度总表 ---------- */
 function yearBlock(){
   var ys=[]; PERIOD.forEach(function(m){ var y=m.slice(0,4); if(ys.indexOf(y)<0) ys.push(y); });
@@ -541,7 +700,7 @@ function vYear(){
     ['目标净利率',DB.settings.targetMargin+'%','立项目标'],
     ['目标净利率达成率',(DB.settings.targetMargin>0&&t.inc>0)?pct((t.net/t.inc*100)/DB.settings.targetMargin*100):'—','实际净利率 ÷ 目标净利率']
   ];
-  var html='<div class="card"><h2>一、核心经营指标<small>14 个月合计</small></h2>'+
+  var html='<div class="card"><h2>一、核心经营指标<small>'+PERIOD.length+' 个月合计</small></h2>'+
     '<div class="grid2">'+
       '<div class="kpi"><div class="k">营业额合计</div><div class="v">'+money(t.inc)+'</div></div>'+
       '<div class="kpi"><div class="k">支出合计</div><div class="v">'+money(t.out)+'</div></div>'+
@@ -563,7 +722,7 @@ function vYear(){
     ['净利率',function(c){ return c.inc>0?pct(c.margin):'—'; },function(x){ return x.inc>0?pct(x.net/x.inc*100):'—'; }],
     ['累计净利润（元）',function(c){ return money(cumNet(c.m)); },function(x){ return money(x.net); }]
   ];
-  html+='<div class="card"><h2>三、月度经营总览<small>2026-11 至 2027-12</small></h2><div class="wide">'+
+  html+='<div class="card"><h2>三、月度经营总览<small>'+PERIOD[0]+' 至 '+PERIOD[PERIOD.length-1]+'</small></h2><div class="wide">'+
     '<div class="wt" style="grid-template-columns:104px repeat('+(PERIOD.length+1)+',66px)">'+
     '<div class="h k">项目</div>'+PERIOD.map(function(m){ return '<div class="h n">'+m.slice(2)+'</div>'; }).join('')+'<div class="h n">合计</div>';
   rowsDef.forEach(function(r){
@@ -600,13 +759,13 @@ function vYear(){
 
   // 七、编制说明
   html+='<div class="card"><h2>七、编制说明</h2><div class="helptip">'+
-    '1. 核算期间 2026-11-01 至 2027-12-31，共 14 个自然月。<br>'+
+    '1. 核算期间 '+PERIOD[0]+'-01 至 '+PERIOD[PERIOD.length-1]+'-31，共 '+PERIOD.length+' 个自然月。<br>'+
     '2. 收入口径：营业额 = 当月收钱吧实收合计，按月记一笔总账。<br>'+
     '3. 人员口径：许三多（摄影师）、安娜（选片师）为合伙人，不领工资，只参与净利润分配；员工（化妆师、助理等）计月薪 + 提成。<br>'+
     '4. 支出填报：「记一笔」可登记全部支出——酒店分成、花总分成、人员工资、道具、餐食、交通差旅、报销、其他杂项。前三类填了实付金额即覆盖当月自动计提，不填则维持计提；后五类计入其他支出。<br>'+
     '5. 净利润 = 营业额 − 支出合计；负号显示即亏损，亏损月份合伙人分配为 0。<br>'+
     '6. 固定支出按每月 15 日计提，与逐笔支出的实际付款日无关。<br>'+
-    '7. 合伙人按季度结算：2026 Q4（11–12 月）与 2027 年四个季度，每季先弥补前期累计亏损，剩余部分再按 70% / 30% 分配，详见「六、分季度净利润分配」。<br>'+
+    '7. 合伙人按季度结算：按自然季度划分（首尾不足一季按实际月份），每季先弥补前期累计亏损（含期初结转），剩余部分再按各合伙人比例分配，详见「六、分季度净利润分配」。<br>'+
     '8. 合伙人分配是利润分配不是成本：在「记一笔 → 合伙人分配」登记实付后，只冲减「期末未分配」，不计入支出合计与净利润，登记后该笔利润不会被重复分配。<br>'+
     '9. 本表未含增值税、平台手续费等其他成本。</div></div>';
   return html;
@@ -625,7 +784,7 @@ function vRev(){
       '<div class="n"><input class="cellin" data-t="rev" data-m="'+m+'" data-f="orders" type="number" step="1" min="0" value="'+(r.orders||'')+'"></div>'+
       '<div>'+esc(r.source||'收钱吧')+'</div>';
   });
-  html+='<div class="tot">合计</div><div class="tot">14 个月</div><div class="n tot">'+money(tot.inc)+'</div><div class="n tot">'+num0(tot.orders)+'</div><div class="tot">—</div></div></div>'+
+  html+='<div class="tot">合计</div><div class="tot">'+PERIOD.length+' 个月</div><div class="n tot">'+money(tot.inc)+'</div><div class="n tot">'+num0(tot.orders)+'</div><div class="tot">—</div></div></div>'+
     '<div class="helptip">数据来源默认「收钱吧对账单」；营业额 = 当月实收（含退款冲抵后）。</div></div>';
   // 月度明细核对
   html+='<div class="card"><h2>分月核对<small>营业额 / 单数 / 客单价</small></h2>';
@@ -648,9 +807,9 @@ function vExp(){
       '<div class="n">'+money(c.other)+'</div><div class="n">'+money(c.out)+'</div>';
       '<div class="n">'+money(c.other)+'</div><div class="n '+(c.out?'':'')+'">'+money(c.out)+'</div>';
   });
-  html+='<div class="tot">合计</div><div class="tot">14 个月</div><div class="n tot">'+money(tot.hotel)+'</div><div class="n tot">'+money(tot.hua)+'</div><div class="n tot">'+money(tot.pay)+'</div><div class="n tot">'+money(tot.other)+'</div><div class="n tot">'+money(tot.out)+'</div></div></div>'+
+  html+='<div class="tot">合计</div><div class="tot">'+PERIOD.length+' 个月</div><div class="n tot">'+money(tot.hotel)+'</div><div class="n tot">'+money(tot.hua)+'</div><div class="n tot">'+money(tot.pay)+'</div><div class="n tot">'+money(tot.other)+'</div><div class="n tot">'+money(tot.out)+'</div></div></div>'+
     '<div class="helptip">酒店 / 花总按营业额自动计提，人员工资按「员工与薪酬」计提；三者若在「记一笔」登记了实付，则以实付为准。带虚线下划线 = 自动计提，无下划线 = 已按实付登记。其他支出明细在「支出登记」逐笔维护。<b>合伙人季度分配属利润分配，不计入本表支出。</b></div></div>'+
-    '<div class="card"><h2>按类别看其他支出<small>14 个月合计</small></h2>'+
+    '<div class="card"><h2>按类别看其他支出<small>'+PERIOD.length+' 个月合计</small></h2>'+
     CATS.map(function(cat){
       var v=PERIOD.reduce(function(a,m){ return a+entriesCat(m,cat); },0);
       return '<div class="row"><span class="l">'+cat+'</span><span class="r">'+money(v)+'</span></div>';
@@ -775,7 +934,7 @@ function vMonthly(){
     ['累计净利润',function(c){ return money(cumNet(c.m)); }]
   ];
   var t=allTotals();
-  var html='<div class="card"><h2>一、月度收支与净利润<small>14 个月横向</small></h2><div class="wide">'+
+  var html='<div class="card"><h2>一、月度收支与净利润<small>'+PERIOD.length+' 个月横向</small></h2><div class="wide">'+
     '<div class="wt" style="grid-template-columns:118px repeat('+PERIOD.length+',68px)">'+
     '<div class="h k">项目</div>'+PERIOD.map(function(m){ return '<div class="h n">'+m.slice(2)+'</div>'; }).join('');
   items.forEach(function(it){
@@ -941,6 +1100,8 @@ var SQLSETUP=[
 "drop policy if exists \"own entries\" on entries;",
 "create policy \"own entries\" on entries for all using (user_id = auth.uid()) with check (user_id = auth.uid());",
 "create index if not exists entries_user_date_idx on entries (user_id, date);",
+"alter table entries add column if not exists project_id text;",
+"create index if not exists entries_user_project_idx on entries (user_id, project_id);",
 "",
 "create table if not exists ledger_settings (",
 "  user_id uuid primary key default auth.uid(), data jsonb not null default '{}'::jsonb,",
@@ -1025,6 +1186,10 @@ function bind(){
         var f2=el.getAttribute('data-f');
         DB.settings[f2]= (f2==='months'||f2==='slots'||f2==='hotelRate'||f2==='huaRate'||f2==='targetMargin')? (+el.value||0) : el.value;
         if(f2==='slots'){ while(DB.settings.staff.length<DB.settings.slots){ DB.settings.staff.push({name:'',identity:'员工',role:'',payType:'月薪 + 按单提成',salary:0,perUnit:0,revPct:0,note:''}); } }
+        if(f2==='startDate'&&DB.settings.startDate) cur().from=String(DB.settings.startDate).slice(0,7);
+        if(f2==='endDate'&&DB.settings.endDate) cur().to=String(DB.settings.endDate).slice(0,7);
+        if(f2==='project'&&el.value) cur().name=el.value;
+        if(f2==='startDate'||f2==='endDate') mount(cur());
       } else if(t==='ptner'){
         var i=+el.getAttribute('data-i'), f3=el.getAttribute('data-f');
         DB.settings.partners[i][f3]= f3==='pct'? (+el.value||0) : el.value;
@@ -1160,6 +1325,53 @@ function bind(){
   if(q('btnExpMonth')) q('btnExpMonth').onclick=expMonth;
   if(q('btnExpYear')) q('btnExpYear').onclick=expYear;
   if(q('btnExpXlsx')) q('btnExpXlsx').onclick=expXlsx;
+
+  // 项目与门店
+  if(q('btnNewP')) q('btnNewP').onclick=function(){
+    var c=cur(), st0=pStats(c);
+    var from=nextMonth(c.to), to=plusMonths(from,11);
+    state.newP={store:c.store||'',name:(c.store||c.name)+' '+(+from.slice(0,4))+' 年度账本',from:from,to:to,opening:Math.round(st0.endCum*100)/100};
+    render();
+  };
+  if(q('btnCancelP')) q('btnCancelP').onclick=function(){ state.newP=null; render(); };
+  if(q('btnYearP')) q('btnYearP').onclick=function(){
+    var v=(q('npFrom').value||'').slice(0,4)||String(new Date().getFullYear());
+    state.newP.from=v+'-01'; state.newP.to=v+'-12'; state.newP.store=q('npStore').value||state.newP.store;
+    state.newP.name=q('npName').value||state.newP.name; state.newP.opening=q('npOpen').value; render();
+  };
+  if(q('btnCreateP')) q('btnCreateP').onclick=function(){
+    var store=(q('npStore').value||'').trim(), name=(q('npName').value||'').trim();
+    var from=q('npFrom').value, to=q('npTo').value, open=q('npOpen').value;
+    if(!from||!to){ alert('起始月和结束月都要填'); return; }
+    if(from>to){ alert('起始月不能晚于结束月'); return; }
+    if(!store&&!name){ alert('至少填门店名或账本名'); return; }
+    var src=cur();
+    var np=newProject({name:name||(store+' '+from.slice(0,4)+' 年度账本'),store:store||src.store,from:from,to:to,opening:open,
+      params:JSON.parse(JSON.stringify(src.params))});
+    np.params.project=np.name; np.params.startDate=from+'-01'; np.params.endDate=to+'-31';
+    np.params.months=buildPeriod(from,to).length;
+    DB.projects.push(np); mount(np); state.newP=null;
+    saveDB(); state.view='add'; location.hash='#/add'; render();
+    if(cloudOn()) pushSettings();
+  };
+  document.querySelectorAll('[data-use]').forEach(function(b){
+    b.onclick=function(){ withProject(b.getAttribute('data-use')); render(); };
+  });
+  document.querySelectorAll('[data-up]').forEach(function(b){
+    b.onclick=function(){ shiftProject(b.getAttribute('data-up'),-1); render(); };
+  });
+  document.querySelectorAll('[data-del]').forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute('data-del');
+      if(DB.projects.length<2){ alert('至少保留一本账本'); return; }
+      var p=DB.projects.filter(function(x){ return x.id===id; })[0];
+      if(!p) return;
+      if(!confirm('删除账本「'+p.name+'」？其中 '+p.entries.length+' 笔记录会一起删除，不可恢复。')) return;
+      DB.projects=DB.projects.filter(function(x){ return x.id!==id; });
+      if(DB.activeId===id) mount(DB.projects[0]);
+      saveDB(); render(); if(cloudOn()) pushSettings();
+    };
+  });
   if(q('btnBackup')) q('btnBackup').onclick=function(){ download('旅拍账本备份-'+todayStr()+'.json',JSON.stringify({v:4,exportedAt:new Date().toISOString(),entries:DB.entries,revenue:DB.revenue,daily:DB.daily,settings:DB.settings},null,1)); };
   if(q('btnRestore')) q('btnRestore').onclick=function(){ q('fileRestore').click(); };
   if(q('fileRestore')) q('fileRestore').onchange=function(ev){
