@@ -1488,7 +1488,17 @@ function boot(){
   loadDB(); state.month=curMonth();
   render();
   if(cloudOn()) setTimeout(function(){ syncNow(); },400);
-  window.addEventListener('focus',function(){ if(cloudOn()) syncNow(); });
+  function onWake(){
+    if(cloudOn()) syncNow();
+    // 跨月自动回到当月（正在编辑某笔时不打断）
+    var cm=curMonth();
+    if(!state.editing && PERIOD.indexOf(cm)>=0 && state.month!==cm){
+      state.month=cm;
+      render();
+    }
+  }
+  window.addEventListener('focus',onWake);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') onWake(); });
   window.addEventListener('hashchange',function(){
     var v=(location.hash||'#/add').replace('#/','');
     if(TABS.some(function(t){ return t.id===v; })){
