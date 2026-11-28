@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#006185">
-<title>温德姆旅拍 · 随身账本 v10（账号+云同步）</title>
+<title>M·F 茉菲旅拍门店管理系统</title>
 <style>
 :root{--blue:#006185;--blue2:#049FD7;--blue3:#D9F3FD;--line:#E3ECF2;--ink:#1B2B36;--ink2:#5B6F7C;--bg:#F6F9FB;--warn:#B3541E;--ok:#1D7A5A}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -80,11 +80,11 @@ input:focus,select:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0
 <meta name="theme-color" content="#0f7b6c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="旅拍账本">
+<meta name="apple-mobile-web-app-title" content="茉菲账本">
 </head>
 <body>
 <div class="hd">
-  <div class="bar"><h1 id="topTitle">旅拍账本</h1><div class="sub" id="topSub">2026-11-01 至 2027-12-31 · 人民币元</div></div>
+  <div class="bar"><h1 id="topTitle">M·F 茉菲旅拍门店管理系统</h1><div class="sub" id="topSub">2026-11-01 至 2027-12-31 · 人民币元</div></div>
   <div class="tabstrip" id="tabstrip"></div>
 </div>
 <main class="wrap" id="app"></main>
@@ -415,10 +415,8 @@ function renderTabs(){
   var on=el.querySelector('a.on'); if(on&&on.scrollIntoView) try{ on.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){}
 }
 function render(){
-  var pj=(DB&&cur())||{name:'旅拍账本',from:'2026-11',to:'2027-12',params:{}};
-  var tt=document.getElementById('topTitle'); if(tt) tt.textContent=pj.name;
-  var pa=(DB.settings.partners||[]).map(function(x){ return x.name+' '+x.pct+'%'; }).join(' / ');
-  document.getElementById('topSub').textContent=PERIOD[0]+' 至 '+PERIOD[PERIOD.length-1]+' · 人民币元'+(pa?(' · '+pa):'');
+  var pj=(DB&&cur())||{name:'账本',from:'2026-11',to:'2027-12',params:{}};
+  document.getElementById('topSub').textContent=pj.name+' · '+PERIOD[0]+' ~ '+PERIOD[PERIOD.length-1];
   renderTabs();
   var app=document.getElementById('app'), v=state.view;
   if(v==='add') app.innerHTML=vAdd();
