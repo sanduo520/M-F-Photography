@@ -1173,7 +1173,7 @@ function vReg(){
           (e.status==='未付'?'<span class="tag gray">未付</span>':'')+'</div>'+
           '<div class="note">'+esc(e.category)+(e.category==='合伙人分配'?'（利润分配，不计支出）':'')+(e.payer?(' · '+esc(e.payer)):'')+(e.note?(' · '+esc(e.note)):'')+'</div></div>'+
           '<div class="m money out">-'+money(Math.abs(e.amount))+'</div>'+
-          '<button class="delx" type="button" data-del="'+esc(String(e.id))+'">×</button></div>';
+          '<button class="delx" type="button" data-delx="'+esc(String(e.id))+'">×</button></div>';
       });
     });
     html+='<div class="helptip">点条目可修改或删除。</div>';
@@ -1417,7 +1417,10 @@ function bind(){
   if(q('selMonth')) q('selMonth').onchange=function(){ state.month=q('selMonth').value; render(); };
 
   document.querySelectorAll('.list-item').forEach(function(row){
-    row.onclick=function(){
+    row.onclick=function(ev){
+      var tg=ev&&ev.target;
+      if(tg&&tg.closest&&tg.closest('.delx')) return;
+      if(state.suppressRowUntil&&Date.now()<state.suppressRowUntil) return;
       var id=row.getAttribute('data-id');
       var e=DB.entries.filter(function(x){ return x.id===id; })[0];
       if(!e) return;
@@ -1426,14 +1429,16 @@ function bind(){
     };
   });
 
-  document.querySelectorAll('[data-del]').forEach(function(b){
-    b.onclick=function(ev){
-      if(ev&&ev.stopPropagation) ev.stopPropagation();
-      var id=b.getAttribute('data-del');
+  document.querySelectorAll('[data-delx]').forEach(function(b){
+    var h=function(ev){
+      if(ev){ if(ev.stopPropagation) ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); if(ev.preventDefault) ev.preventDefault(); }
+      var id=b.getAttribute('data-delx');
       if(!confirm('删除这一笔支出？')) return;
+      state.suppressRowUntil=Date.now()+1200;
       var ok=delEntry(id);
       if(ok){ render(); } else { alert('这笔没删掉，可能已经不在了。'); }
     };
+    if(b.addEventListener) b.addEventListener('click',h,true); else b.onclick=h;
   });
 
   document.querySelectorAll('.daybtn').forEach(function(b){
