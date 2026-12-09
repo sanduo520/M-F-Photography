@@ -76,6 +76,13 @@ input:focus,select:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0
 .small{font-size:11.5px;color:var(--ink2)}
 .fabline{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .acc{border-bottom:1px dotted #9AAAB6;padding-bottom:1px}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:2px 0}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .st{font-size:14px;font-weight:700;color:#0F2A38;flex:1}
+details.fold>summary small{font-size:11px;font-weight:400;color:#7D909B;white-space:nowrap}
+details.fold>summary::after{content:'';width:7px;height:7px;border-right:1.6px solid #93A6B0;border-bottom:1.6px solid #93A6B0;transform:rotate(-45deg);margin-left:4px;transition:transform .18s}
+details.fold[open]>summary::after{transform:rotate(45deg)}
+details.fold[open]>summary{margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid #EEF3F6}
 </style>
 </head>
 <body>
@@ -88,8 +95,8 @@ input:focus,select:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0
 <script>
 /* ============================================================
    v4 —— 按原账本页签顺序复刻
-   页签：记一笔 / 年度总表 / 收入明细 / 支出明细 / 月度支出汇总 /
-        员工与薪酬 / 业绩日台账 / 月度汇总 / 参数设置 / 支出登记
+   页签：记一笔 / 年度总表 / 收入明细 / 业绩日台账 / 支出明细 /
+        员工与薪酬 / 月度汇总 / 参数设置 / 支出登记
    ============================================================ */
 var SEED=[{"date": "2026-11-19", "cat": "道具", "sub": "服装", "amt": 36.36, "payer": "许三多", "status": "已付", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "花艺道具", "amt": 33.96, "payer": "许三多", "status": "已付", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "书本", "amt": 9.98, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "新中式扇子", "amt": 24.12, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "草帽", "amt": 14.9, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "墨镜", "amt": 19.74, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "服装", "amt": 29.6, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "胸贴", "amt": 17.4, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "鞋子两双", "amt": 61.8, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "饰品", "amt": 17.9, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "服装", "amt": 138.0, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "头花", "amt": 7.28, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-19", "cat": "道具", "sub": "报纸", "amt": 3.29, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "旗袍服装8件", "amt": 428.12, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "耳饰3对", "amt": 22.39, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "布鞋", "amt": 26.4, "payer": "许三多", "status": "已付", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "汉服一套", "amt": 0.0, "payer": "许三多", "status": "已付", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "围巾", "amt": 11.68, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "帽子", "amt": 31.5, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-20", "cat": "道具", "sub": "服装4套", "amt": 383.05, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "干花", "amt": 38.65, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "黑色鞋子", "amt": 33.91, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "赫本风套装", "amt": 44.17, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "鞋子", "amt": 29.9, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "眼镜", "amt": 30.5, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "藤编篮子", "amt": 19.6, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "儿童扇子", "amt": 7.9, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "童鞋", "amt": 37.63, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "儿童旗袍四套", "amt": 153.7, "payer": "许三多", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "服装9件  可能退货", "amt": 519.48, "payer": "", "status": "未付", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "服装", "amt": 28.8, "payer": "", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "亲子装", "amt": 121.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "靴子", "amt": 37.8, "payer": "", "status": "", "note": ""}, {"date": "2026-11-22", "cat": "道具", "sub": "服装+皮带", "amt": 94.4, "payer": "", "status": "", "note": ""}, {"date": "2026-11-25", "cat": "道具", "sub": "衣架", "amt": 138.6, "payer": "", "status": "", "note": ""}, {"date": "2026-11-25", "cat": "道具", "sub": "衣架", "amt": 139.2, "payer": "", "status": "", "note": ""}, {"date": "2026-11-25", "cat": "道具", "sub": "儿童帽子", "amt": 81.16, "payer": "", "status": "", "note": ""}, {"date": "2026-11-25", "cat": "道具", "sub": "童装", "amt": 46.73, "payer": "", "status": "", "note": ""}, {"date": "2026-11-25", "cat": "道具", "sub": "化妆桌", "amt": 303.08, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "头花", "amt": 2.4, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "拖鞋2双", "amt": 31.99, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "亲子装两套", "amt": 138.2, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "连衣裙1套", "amt": 79.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "红色帽子", "amt": 30.04, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "针织手套", "amt": 7.73, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "红色毛衣3件", "amt": 141.7, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "连衣裙1套", "amt": 39.8, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "服装组合+帽子", "amt": 68.0, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "服装3套", "amt": 262.32, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "服装2套", "amt": 150.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "拖鞋1双", "amt": 25.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "围巾", "amt": 9.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "毛呢外套", "amt": 60.7, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "道具杯子", "amt": 5.46, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "扇子", "amt": 7.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "鸟笼", "amt": 36.9, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "裙子+开衫", "amt": 87.7, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "14套衣服+衣架", "amt": 239.0, "payer": "", "status": "", "note": ""}, {"date": "2026-11-26", "cat": "道具", "sub": "帽子", "amt": 5.9, "payer": "", "status": "", "note": ""}];
 var LS='wdt_ledger_v4', LS3='wdt_ledger_v3';
@@ -97,10 +104,9 @@ var TABS=[
   {id:'add',name:'记一笔',act:true},
   {id:'year',name:'年度总表'},
   {id:'rev',name:'收入明细'},
-  {id:'exp',name:'支出明细'},
-  {id:'mexp',name:'月度支出汇总'},
-  {id:'staff',name:'员工与薪酬'},
   {id:'daily',name:'业绩日台账'},
+  {id:'exp',name:'支出明细'},
+  {id:'staff',name:'员工与薪酬'},
   {id:'monthly',name:'月度汇总'},
   {id:'params',name:'参数设置'},
   {id:'reg',name:'支出登记'},
@@ -145,7 +151,7 @@ function defSettings(){
 function blankStaff(n){ var a=[]; for(var i=0;i<n;i++) a.push({name:'',identity:'员工',role:'',payType:'月薪 + 按单提成',salary:0,perUnit:0,revPct:0,note:''}); return a; }
 
 var DB=null;
-var state={view:'add',month:null,editing:null,daySheet:null,newP:null,pJump:false};
+var state={view:'add',month:null,editing:null,daySheet:null,newP:null,pJump:false,cards:{}};
 
 function newProject(o){
   return {id:o.id||('p'+Date.now().toString(36)), name:o.name||'未命名账本', store:o.store||'',
@@ -451,7 +457,6 @@ function render(){
   else if(v==='year') app.innerHTML=vYear();
   else if(v==='rev') app.innerHTML=vRev();
   else if(v==='exp') app.innerHTML=vExp();
-  else if(v==='mexp') app.innerHTML=vMexp();
   else if(v==='staff') app.innerHTML=vStaff();
   else if(v==='daily') app.innerHTML=vDaily();
   else if(v==='monthly') app.innerHTML=vMonthly();
@@ -511,7 +516,7 @@ function vAdd(){
     '<button class="btn" id="btnSave">'+(state.editing?'保存修改':'存这一笔')+'</button>'+
     (state.editing?'<button class="btn ghost" id="btnCancel" style="margin-top:8px">取消</button>':'')+
     (state.editing?'<button class="btn danger" id="btnDel" style="margin-top:8px">删除这一笔</button>':'')+
-    '<div class="helptip">收入不在这里记（收入在「收入明细」按月填营业额 + 单数）。固定支出填实付金额后，支出明细、月度支出汇总、年度总表、月度汇总、净利润全部自动按实付重算。</div></div>'+
+    '<div class="helptip">收入不在这里记（收入在「收入明细」按月填营业额 + 单数）。固定支出填了实付金额后，支出明细、年度总表、月度汇总和净利润都会按实付重算。</div></div>'+
     '<div class="card"><h2>本月支出<small>'+c.m+'</small></h2>'+
     ACATS.map(function(cat){
       var ov=cat==='酒店分成'?c.ov.hotel:((cat==='外部分成'||cat==='花总分成')?c.ov.hua:c.ov.pay);
@@ -838,46 +843,35 @@ function vRev(){
 
 /* ---------- 支出明细 ---------- */
 function vExp(){
-  var tot=allTotals();
-  var html='<div class="card"><h2>支出明细 · 月度支出总账<small>每月一行</small></h2>'+
-    '<div class="wide"><div class="wt" style="grid-template-columns:34px 66px repeat(4,86px) 92px">'+
-    '<div class="h">序号</div><div class="h">月份</div><div class="h n">酒店分成</div><div class="h n">'+extCollabel()+'</div><div class="h n">人员工资</div><div class="h n">其他支出</div><div class="h n">支出合计</div>';
-  PERIOD.forEach(function(m,i){
-    var c=calc(m);
-    html+='<div>'+(i+1)+'</div><div>'+m+'</div><div class="n'+(c.ov.hotel?'':' acc')+'">'+money(c.hotel)+'</div><div class="n'+(c.ov.hua?'':' acc')+'">'+money(c.hua)+'</div><div class="n">'+money(c.pay)+(c.payDue>0&&!c.ov.pay?'<div class="small">应发 '+money(c.payDue)+'</div>':'')+'</div>'+
-      '<div class="n">'+money(c.other)+'</div><div class="n">'+money(c.out)+'</div>';
-  });
-  html+='<div class="tot">合计</div><div class="tot">'+PERIOD.length+' 个月</div><div class="n tot">'+money(tot.hotel)+'</div><div class="n tot">'+money(tot.hua)+'</div><div class="n tot">'+money(tot.pay)+'</div><div class="n tot">'+money(tot.other)+'</div><div class="n tot">'+money(tot.out)+'</div></div></div>'+
-    '<div class="helptip">酒店 / '+extCollabel()+' 按「'+esc(shareStoreName())+'」营业额自动计提（带虚线下划线）；<b>人员工资只算实际发放</b>，在「记一笔」登记后才进本表，没发的月份显示 0 并标注应发参考值。其他支出明细在「支出登记」逐笔维护。<b>合伙人季度分配属利润分配，不计入本表支出。</b></div></div>'+
-    '<div class="card"><h2>按类别看其他支出<small>'+PERIOD.length+' 个月合计</small></h2>'+
-    catList().map(function(cat){
-      var v=PERIOD.reduce(function(a,m){ return a+entriesCat(m,cat); },0);
-      return '<div class="row"><span class="l">'+cat+'</span><span class="r">'+money(v)+'</span></div>';
-    }).join('')+
-    '<div class="row total"><span class="l">其他支出合计</span><span class="r">'+money(tot.other)+'</span></div></div>';
-  return html;
-}
-
-/* ---------- 月度支出汇总 ---------- */
-function vMexp(){
-  var cl=catList();
-  var html='<div class="card"><h2>月度支出汇总<small>登记笔数 + '+cl.length+' 类明细</small></h2>'+
-    '<div class="wide"><div class="wt" style="grid-template-columns:66px 50px repeat(3,74px) repeat('+cl.length+',64px) 76px">'+
+  var tot=allTotals(), cl=catList();
+  var html='<div class="card"><h2>支出明细 · 月度支出总账<small>每月一行，分类可横滑</small></h2>'+
+    '<div class="wide"><div class="wt" style="grid-template-columns:64px 44px repeat(3,72px) repeat('+cl.length+',62px) 68px 76px">'+
     '<div class="h">月份</div><div class="h n">笔数</div><div class="h n">酒店</div><div class="h n">'+extCollabel()+'</div><div class="h n">工资</div>'+
-    cl.map(function(c){ return '<div class="h n">'+esc(c)+'</div>'; }).join('')+'<div class="h n">其他小计</div>';
-  var T={cnt:0,hotel:0,hua:0,pay:0,others:0};
+    cl.map(function(c){ return '<div class="h n">'+esc(c)+'</div>'; }).join('')+
+    '<div class="h n">其他小计</div><div class="h n">支出合计</div>';
+  var T={cnt:0,hotel:0,hua:0,pay:0,others:0,out:0};
   cl.forEach(function(c){ T[c]=0; });
   PERIOD.forEach(function(m){
-    var c=calc(m);
-    html+='<div>'+m+'</div><div class="n">'+c.count+'</div><div class="n'+(c.ov.hotel?'':' acc')+'">'+money(c.hotel)+'</div><div class="n'+(c.ov.hua?'':' acc')+'">'+money(c.hua)+'</div><div class="n">'+money(c.pay)+'</div>';
-    cl.forEach(function(cat){ var v=entriesCat(m,cat); T[cat]+=v; html+='<div class="n">'+money(v)+'</div>'; });
-    html+='<div class="n">'+money(c.other)+'</div>';
-    T.cnt+=c.count; T.hotel+=c.hotel; T.hua+=c.hua; T.pay+=c.pay; T.others+=c.other;
+    var cc=calc(m);
+    html+='<div>'+m+'</div><div class="n">'+cc.count+'</div>'+
+      '<div class="n'+(cc.ov.hotel?'':' acc')+'">'+money(cc.hotel)+'</div>'+
+      '<div class="n'+(cc.ov.hua?'':' acc')+'">'+money(cc.hua)+'</div>'+
+      '<div class="n">'+money(cc.pay)+(cc.payDue>0&&!cc.ov.pay?'<div class="small">应发 '+money(cc.payDue)+'</div>':'')+'</div>'+
+      cl.map(function(cat){ var v=entriesCat(m,cat); T[cat]+=v; return '<div class="n">'+money(v)+'</div>'; }).join('')+
+      '<div class="n">'+money(cc.other)+'</div><div class="n">'+money(cc.out)+'</div>';
+    T.cnt+=cc.count; T.hotel+=cc.hotel; T.hua+=cc.hua; T.pay+=cc.pay; T.others+=cc.other; T.out+=cc.out;
   });
-  html+='<div class="tot">合计</div><div class="n tot">'+T.cnt+'</div><div class="n tot">'+money(T.hotel)+'</div><div class="n tot">'+money(T.hua)+'</div><div class="n tot">'+money(T.pay)+'</div>';
-  cl.forEach(function(cat){ html+='<div class="n tot">'+money(T[cat])+'</div>'; });
-  html+='<div class="n tot">'+money(T.others)+'</div></div></div>'+
-    '<div class="helptip">酒店 / '+extCollabel()+' 按比例自动计提（虚线下划线）；工资列只统计<b>实际发放</b>的金额，未发的月份为 0。右边各列是「其他支出」的分类明细，类别可在「参数设置 → 五」增删改名。</div></div>';
+  html+='<div class="tot">合计</div><div class="n tot">'+T.cnt+'</div>'+
+    '<div class="n tot">'+money(T.hotel)+'</div><div class="n tot">'+money(T.hua)+'</div><div class="n tot">'+money(T.pay)+'</div>'+
+    cl.map(function(cat){ return '<div class="n tot">'+money(T[cat])+'</div>'; }).join('')+
+    '<div class="n tot">'+money(T.others)+'</div><div class="n tot">'+money(T.out)+'</div></div></div>'+
+    '<div class="helptip">酒店与'+extCollabel()+' 按「'+esc(shareStoreName())+'」营业额自动计提（带虚线下划线）；<b>人员工资只算实际发放</b>，没发的月份为 0 并标注应发参考值。逐笔记录在「支出登记」页，点条目可改可删；类别可在「参数设置 → 五」增删改名。<b>合伙人季度分配属利润分配，不计入本表。</b></div></div>'+
+    '<div class="card"><h2>按类别看其他支出<small>'+PERIOD.length+' 个月合计</small></h2>'+
+    cl.map(function(cat){
+      var v=PERIOD.reduce(function(x,m){ return x+entriesCat(m,cat); },0);
+      return '<div class="row"><span class="l">'+esc(cat)+'</span><span class="r">'+money(v)+'</span></div>';
+    }).join('')+
+    '<div class="row total"><span class="l">其他支出合计</span><span class="r">'+money(tot.other)+'</span></div></div>';
   return html;
 }
 
@@ -1044,10 +1038,15 @@ function vMonthly(){
 }
 
 /* ---------- 参数设置 ---------- */
+function foldCard(id,title,sub,body){
+  var open=!!(state.cards&&state.cards[id]);
+  return '<details class="card fold" data-card="'+id+'"'+(open?' open':'')+'>'+
+    '<summary><span class="st">'+title+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</summary>'+body+'</details>';
+}
 function vParams(){
-  var s=DB.settings;
-  var html='<div class="card"><h2>一、项目基本信息</h2>'+
-    '<label class="f">项目名称</label><input data-t="prm" data-f="project" value="'+esc(s.project)+'">'+
+  var s=DB.settings, html='';
+
+  var b1='<label class="f">项目名称</label><input data-t="prm" data-f="project" value="'+esc(s.project)+'">'+
     '<div class="grid2">'+
     '<div><label class="f">合作酒店</label><input data-t="prm" data-f="hotel" value="'+esc(s.hotel)+'"></div>'+
     '<div><label class="f">渠道合作方</label><input data-t="prm" data-f="channel" value="'+esc(s.channel)+'"></div>'+
@@ -1057,29 +1056,29 @@ function vParams(){
     '<div><label class="f">项目结束日期</label><input data-t="prm" data-f="endDate" type="date" value="'+s.endDate+'"></div>'+
     '<div><label class="f">核算月数</label><input data-t="prm" data-f="months" type="number" value="'+s.months+'"></div>'+
     '<div><label class="f">在册人员额度</label><input data-t="prm" data-f="slots" type="number" value="'+s.slots+'"></div></div>'+
-    '<div class="helptip">分成门店的营业额参与酒店分成与'+extLabel()+'，不分成门店的营业额全额归工作室。支出按自然月汇总，业绩按日登记。</div></div>';
+    '<div class="helptip">分成门店的营业额参与酒店分成与'+extLabel()+'，不分成门店的营业额全额归工作室。支出按自然月汇总，业绩按日登记。</div>';
+  html+=foldCard('base','一、项目基本信息',esc(shareStoreName())+' + '+esc(freeStoreName()),b1);
 
-  html+='<div class="card"><h2>二、分成与目标比例<small>外部分成方名称、比例都可改</small></h2>'+
-    '<div class="grid2"><div><label class="f">酒店分成（%）</label><input data-t="prm" data-f="hotelRate" type="number" step="0.1" value="'+s.hotelRate+'"></div>'+
-    '<div><label class="f">酒店外部分成方（名称）</label><input data-t="prm" data-f="extName" value="'+esc(s.extName||'')+'" placeholder="如：花总 / 某某传媒"></div>'+
+  var b2='<div class="grid2"><div><label class="f">酒店分成（%）</label><input data-t="prm" data-f="hotelRate" type="number" step="0.1" value="'+s.hotelRate+'"></div>'+
+    '<div><label class="f">外部合作方名称</label><input data-t="prm" data-f="extName" value="'+esc(s.extName||'')+'" placeholder="如：花总 / 某某传媒"></div>'+
     '<div><label class="f">外部分成比例（%）</label><input data-t="prm" data-f="extRate" type="number" step="0.1" value="'+extRate()+'"></div>'+
     '<div><label class="f">目标净利率（%）</label><input data-t="prm" data-f="targetMargin" type="number" step="0.1" value="'+s.targetMargin+'"></div></div>'+
-    '<div class="helptip">外部分成（'+(extNameVal()||'未命名外部方')+'）与酒店分成均按「'+esc(shareStoreName())+'」当月实收营业额计提，「'+esc(freeStoreName())+'」营业额不参与分成；改比例或改门店名后全表自动重算。</div></div>';
+    '<div class="helptip">外部分成（'+(extNameVal()||'未命名外部方')+'）与酒店分成均按「'+esc(shareStoreName())+'」当月实收营业额计提，「'+esc(freeStoreName())+'」营业额不参与分成；改比例或改门店名后全表自动重算。</div>';
+  html+=foldCard('rate','二、分成与目标比例','酒店 '+s.hotelRate+'% · 外部 '+extRate()+'%',b2);
 
   var paSum=(s.partners||[]).reduce(function(a,p){ return a+(+p.pct||0); },0);
-  html+='<div class="card"><h2>三、合伙人净利润分配<small>名单可增删，合计须为 100%</small></h2>'+
-    (s.partners||[]).map(function(p,i){
+  var b3=(s.partners||[]).map(function(p,i){
       return '<div class="grid3" style="margin-bottom:6px"><div><label class="f">合伙人 '+(i+1)+'</label><input data-t="ptner" data-i="'+i+'" data-f="name" value="'+esc(p.name)+'"></div>'+
         '<div><label class="f">占比（%）</label><input data-t="ptner" data-i="'+i+'" data-f="pct" type="number" step="0.1" value="'+p.pct+'"></div>'+
         '<div><label class="f">&nbsp;</label><button class="btn mini ghost" data-pdel="'+i+'" style="width:100%;margin-top:4px">删除</button></div></div>';
     }).join('')+
     '<div class="fabline"><button class="btn mini ghost" id="btnAddPartner">＋ 添加合伙人</button></div>'+
-    '<div class="helptip">当前合计 <b'+(Math.abs(paSum-100)>0.01?' style="color:#B3541E"':'')+'>'+paSum+'%</b>（须为 100%，不足或超出会进「未分配（留存）」）；合伙人不领基本工资。名单增删后，月表、总表、分季度分配按新名单自动重算。</div></div>';
+    '<div class="helptip">当前合计 <b'+(Math.abs(paSum-100)>0.01?' style="color:#B3541E"':'')+'>'+paSum+'%</b>（须为 100%，不足或超出会进「未分配（留存）」）；合伙人不领基本工资。名单增删后，月表、总表、分季度分配按新名单自动重算。</div>';
+  html+=foldCard('partner','三、合伙人净利润分配',(s.partners||[]).length+' 人 · 合计 '+paSum+'%',b3);
 
-  html+='<div class="card"><h2>四、人员名单<small>合伙人 + 员工，共 '+(s.slots)+' 个空位</small></h2>'+
-    '<div class="helptip">身份填「合伙人」或「员工」；计薪方式只有员工用得上：月薪 + 按单提成 / 月薪 + 营业额提成 / 纯月薪。化妆师两个单价都填（化妆提成 + 用品销售提成），业绩在「业绩日台账」分两格录入；只填一个就按一个算。</div>';
+  var b4='<div class="helptip">身份填「合伙人」或「员工」；计薪方式只有员工用得上：月薪 + 按单提成 / 月薪 + 营业额提成 / 纯月薪。化妆师两个单价都填（化妆提成 + 用品销售提成），业绩在「业绩日台账」分两格录入；只填一个就按一个算。</div>';
   (s.staff||[]).forEach(function(st,i){
-    html+='<div class="card" style="box-shadow:none;border:1px solid #EDF3F7;margin:8px 0;padding:10px">'+
+    b4+='<div class="card" style="box-shadow:none;border:1px solid #EDF3F7;margin:8px 0;padding:10px">'+
       '<div class="grid2">'+
       '<div><label class="f">姓名</label><input data-t="stf" data-i="'+i+'" data-f="name" value="'+esc(st.name)+'"></div>'+
       '<div><label class="f">身份</label><select data-t="stf" data-i="'+i+'" data-f="identity"><option'+(st.identity==='合伙人'?' selected':'')+'>合伙人</option><option'+(st.identity!=='合伙人'?' selected':'')+'>员工</option></select></div>'+
@@ -1093,37 +1092,40 @@ function vParams(){
       '<div><label class="f">备注</label><input data-t="stf" data-i="'+i+'" data-f="note" value="'+esc(st.note)+'"></div>'+
       '</div></div>';
   });
-  html+='</div>';
+  if(!(s.staff||[]).length) b4+='<div class="empty">还没有人员，直接在「四、人员名单」里填姓名即可。</div>';
+  html+=foldCard('staff','四、人员名单',(s.staff||[]).filter(function(x){ return x.name; }).length+' 人',b4);
 
-  html+='<div class="card"><h2>五、支出类别<small>可增删改名，保存后全表同步</small></h2>'+
-    catList().map(function(c,i){
+  var b5=catList().map(function(c,i){
       return '<div class="grid3" style="margin-bottom:6px">'+
         '<div style="grid-column:1 / span 2"><label class="f">类别 '+(i+1)+'</label><input data-t="cat" data-i="'+i+'" data-old="'+esc(c)+'" value="'+esc(c)+'"></div>'+
         '<div><label class="f">&nbsp;</label><button class="btn mini ghost" data-cdel="'+i+'" style="width:100%;margin-top:4px">删除</button></div></div>';
     }).join('')+
     '<div class="fabline"><button class="btn mini ghost" id="btnAddCat">＋ 添加类别</button></div>'+
-    '<div class="helptip">这里是「其他支出」的分类（默认 道具 / 餐食 / 交通差旅 / 报销 / 其他杂项）。改名会自动把已有记录里的类别一起改掉；有记录在用的类别不能直接删，先把那些记录改成别的类别。酒店分成 / '+extLabel()+' / 人员工资 属于自动计提项，不在此处维护，名称与比例在「二、分成与目标比例」。</div></div>';
+    '<div class="helptip">这里是「其他支出」的分类（默认 道具 / 餐食 / 交通差旅 / 报销 / 其他杂项）。改名会自动把已有记录里的类别一起改掉；有记录在用的类别不能直接删，先把那些记录改成别的类别。酒店分成 / '+extLabel()+' / 人员工资 属于自动计提项，不在此处维护，名称与比例在「二」。</div>';
+  html+=foldCard('cats','五、支出类别',catList().length+' 类',b5);
 
-  html+='<div class="card"><h2>六、口径说明</h2><div class="helptip">'+
+  var b6='<div class="helptip">'+
     '1. 本页比例与人员为立项确认的初始设定，修改后全表自动联动。<br>'+
-    '2. 酒店 '+s.hotelRate+'% 与'+extLabel()+' '+extRate()+'% 按营业额计提，不按净利润。<br>'+
+    '2. 酒店 '+s.hotelRate+'% 与'+extLabel()+' '+extRate()+'% 按「'+esc(shareStoreName())+'」营业额计提，不按净利润。<br>'+
     '3. 员工薪酬不在本页算：月薪与单笔提成在这里维护，实际发放金额见「员工与薪酬」。<br>'+
     '4. 人员增补：直接在空行填姓名即可，不影响已有数据。<br>'+
-    '5. 合伙人占比合计 100% 时，净利润分配后余额为 0。</div></div>';
+    '5. 合伙人占比合计 100% 时，净利润分配后余额为 0。</div>';
+  html+=foldCard('rule','六、口径说明','',b6);
 
-  html+='<div class="card"><h2>账号与云同步<small>'+(cloudOn()?('已登录 '+(DB.cloud.email||'')):'未开启')+'</small></h2>'+
-    '<div class="helptip">换设备、多人协作都靠云同步。开通与登录在「账号同步」页操作，这里只做入口。</div>'+
-    '<div class="fabline"><a class="btn mini" href="#/account">去账号同步</a></div></div>';
+  var b7='<div class="helptip">换设备、多人协作都靠云同步。开通与登录在「账号同步」页操作，这里只做入口。</div>'+
+    '<div class="fabline"><a class="btn mini" href="#/account">去账号同步</a></div>';
+  html+=foldCard('cloud','账号与云同步',cloudOn()?('已登录 '+(DB.cloud.email||'')):'未开启',b7);
 
-  html+='<div class="card"><h2>导出与备份</h2>'+
-    '<div class="fabline"><button class="btn mini ghost" id="btnExpDetail">支出登记 CSV</button>'+
+  var b8='<div class="fabline"><button class="btn mini ghost" id="btnExpDetail">支出登记 CSV</button>'+
     '<button class="btn mini ghost" id="btnExpMonth">月度汇总 CSV</button>'+
     '<button class="btn mini ghost" id="btnExpYear">年度总表 CSV</button>'+
     '<button class="btn mini" id="btnExpXlsx">完整账本 Excel</button>'+
     '<button class="btn mini ghost" id="btnBackup">备份 JSON</button>'+
     '<button class="btn mini ghost" id="btnRestore">恢复备份</button></div>'+
     '<input id="fileRestore" type="file" accept=".json" style="display:none">'+
-    '<div class="helptip">没开云同步时，换手机靠 JSON 备份搬数据。当前本机 '+DB.entries.length+' 笔支出记录。</div></div>';
+    '<div class="helptip">没开云同步时，换手机靠 JSON 备份搬数据。当前本机 '+DB.entries.length+' 笔支出记录。</div>';
+  html+=foldCard('export','导出与备份',DB.entries.length+' 笔记录',b8);
+
   return html;
 }
 
@@ -1252,6 +1254,14 @@ function collectForm(){
 }
 function bind(){
   var q=function(id){ return document.getElementById(id); };
+
+  // 参数页折叠卡：记住展开状态
+  document.querySelectorAll('details.fold').forEach(function(d){
+    d.addEventListener('toggle',function(){
+      state.cards=state.cards||{};
+      state.cards[d.getAttribute('data-card')]=!!d.open;
+    });
+  });
 
   // 通用单元格写入
   document.querySelectorAll('[data-t]').forEach(function(el){
