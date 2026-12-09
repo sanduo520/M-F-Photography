@@ -151,7 +151,7 @@ function defSettings(){
 function blankStaff(n){ var a=[]; for(var i=0;i<n;i++) a.push({name:'',identity:'员工',role:'',payType:'月薪 + 按单提成',salary:0,perUnit:0,revPct:0,note:''}); return a; }
 
 var DB=null;
-var state={view:'add',month:null,editing:null,daySheet:null,newP:null,pJump:false,cards:{}};
+var state={view:'add',month:null,editing:null,daySheet:null,newP:null,pJump:false,cards:{},lastAdd:null,savedTip:null};
 
 function newProject(o){
   return {id:o.id||('p'+Date.now().toString(36)), name:o.name||'未命名账本', store:o.store||'',
@@ -496,11 +496,12 @@ function catHint(cat,m){
   return '';
 }
 function vAdd(){
-  var cl=catList();
-  var m=state.editing||{date:defDate(),amount:'',category:cl[0],sub:'',payer:'许三多',status:'已付',note:''};
+  var cl=catList(), la=state.lastAdd||{};
+  var m=state.editing||{date:la.date||defDate(),amount:'',category:(cl.indexOf(la.category)>=0?la.category:cl[0]),sub:'',payer:la.payer||'许三多',status:la.status||'已付',note:''};
   var mm=monthOf(m.date), c=calc(mm);
   var opt=function(x){ return '<option'+(x===m.category?' selected':'')+'>'+x+'</option>'; };
-  return '<div class="card"><h2>'+(state.editing?'修改这一笔':'记一笔')+'<small>'+mm+' 已记 '+c.count+' 笔</small></h2>'+
+  return (state.savedTip?'<div style="background:#EAF7EF;color:#1E7A46;font-size:12.5px;padding:9px 12px;border-radius:10px;margin-bottom:10px">'+esc(state.savedTip)+'</div>':'')+
+    '<div class="card"><h2>'+(state.editing?'修改这一笔':'记一笔')+'<small>'+mm+' 已记 '+c.count+' 笔</small></h2>'+
     '<label class="f">类别</label><select id="fCat">'+
       '<optgroup label="固定支出（可覆盖自动计提）">'+ACATS.map(opt).join('')+'</optgroup>'+
       '<optgroup label="其他支出（逐笔明细）">'+catList().map(opt).join('')+'</optgroup>'+
@@ -1362,7 +1363,7 @@ function bind(){
     var f=collectForm();
     if(!f.amount||isNaN(f.amount)||+f.amount<=0){ alert('金额要填一个大于 0 的数字'); return; }
     if(!f.date){ alert('选个日期'); return; }
-    var now=Date.now();
+    var now=Date.now(), wasEdit=!!(state.editing&&state.editing.id);
     if(state.editing&&state.editing.id){
       var idx=DB.entries.findIndex(function(e){ return e.id===state.editing.id; });
       if(idx>=0){ DB.entries[idx]=Object.assign(DB.entries[idx],f,{updatedAt:now}); pushEntry(DB.entries[idx]); }
@@ -1371,7 +1372,13 @@ function bind(){
       var e={id:uid(),date:f.date,kind:'out',amount:+f.amount,category:f.category,sub:f.sub,payer:f.payer,status:f.status,note:f.note,createdAt:now,updatedAt:now};
       DB.entries.push(e); pushEntry(e);
     }
-    saveDB(); state.month=monthOf(f.date); state.view='reg'; location.hash='#/reg'; render();
+    saveDB();
+    state.month=monthOf(f.date);
+    if(wasEdit){ state.editing=null; state.savedTip=null; state.view='reg'; location.hash='#/reg'; render(); return; }
+    state.lastAdd={date:f.date,category:f.category,payer:f.payer,status:f.status};
+    state.savedTip='已记 1 笔：'+f.category+(f.sub?(' · '+f.sub):'')+' '+money(+f.amount)+' 元。可以接着记下一笔。';
+    state.view='add'; location.hash='#/add'; render();
+    var am=q('fAmount'); if(am){ try{ am.focus(); }catch(e){} }
   };
   if(q('btnCancel')) q('btnCancel').onclick=function(){ state.editing=null; state.view='reg'; location.hash='#/reg'; render(); };
   if(q('btnDel')) q('btnDel').onclick=function(){
@@ -1649,6 +1656,7 @@ function boot(){
     var v=(location.hash||'#/add').replace('#/','');
     if(TABS.some(function(t){ return t.id===v; })){
       state.view=v;
+      if(v!=='add') state.savedTip=null;
       if(state.jumpEdit) state.jumpEdit=false; else state.editing=null;
       render();
     }
