@@ -76,6 +76,8 @@ input:focus,select:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0
 .small{font-size:11.5px;color:var(--ink2)}
 .fabline{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .acc{border-bottom:1px dotted #9AAAB6;padding-bottom:1px}
+.delx{background:#FDECEC;color:#C0392B;border:none;border-radius:50%;width:26px;height:26px;font-size:15px;line-height:1;flex:0 0 auto;margin-left:8px;padding:0}
+.delx:active{background:#F8D7D7}
 details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:2px 0}
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary .st{font-size:14px;font-weight:700;color:#0F2A38;flex:1}
@@ -157,7 +159,7 @@ function newProject(o){
   return {id:o.id||('p'+Date.now().toString(36)), name:o.name||'未命名账本', store:o.store||'',
     from:o.from, to:o.to, opening:+o.opening||0,
     params:Object.assign(defSettings(),o.params||{}),
-    entries:o.entries||[], revenue:o.revenue||{}, daily:o.daily||{}, goods:o.goods||{}, payrollNotes:o.payrollNotes||{} };
+    entries:o.entries||[], revenue:o.revenue||{}, daily:o.daily||{}, goods:o.goods||{}, payrollNotes:o.payrollNotes||{}, delIds:o.delIds||[] };
 }
 function cur(){ var a=(DB&&DB.projects)||[]; return a.filter(function(p){ return p.id===DB.activeId; })[0]||a[0]; }
 function mount(p){
@@ -165,6 +167,7 @@ function mount(p){
   DB.activeId=p.id;
   DB.entries=p.entries; DB.revenue=p.revenue; DB.daily=p.daily; DB.goods=p.goods||(p.goods={});
   DB.payrollNotes=p.payrollNotes||(p.payrollNotes={});
+  DB.delIds=p.delIds||(p.delIds=[]);
   DB.settings=p.params;
   if(DB.settings){ if(DB.settings.extRate===undefined) DB.settings.extRate=(DB.settings.huaRate===undefined?10:DB.settings.huaRate); if(DB.settings.extName===undefined) DB.settings.extName='花总'; }
   (p.entries||[]).forEach(function(e){ if(e.category==='花总分成') e.category='外部分成'; });
@@ -226,7 +229,7 @@ function saveDB(){
   try{
     var snap={v:5,activeId:DB.activeId,cloud:DB.cloud,ownerUid:DB.ownerUid,seeded:DB.seeded,
       projects:DB.projects.map(function(p){ return {id:p.id,name:p.name,store:p.store,from:p.from,to:p.to,opening:+p.opening||0,
-        params:p.params,entries:p.entries,revenue:p.revenue,daily:p.daily,goods:p.goods||{},payrollNotes:p.payrollNotes||{}}; })};
+        params:p.params,entries:p.entries,revenue:p.revenue,daily:p.daily,goods:p.goods||{},payrollNotes:p.payrollNotes||{},delIds:p.delIds||[]}; })};
     localStorage.setItem(LS,JSON.stringify(snap));
   }catch(e){ alert('本机写入失败：'+e.message); }
 }
@@ -379,6 +382,7 @@ function syncNow(manual){
     var rows=res[0]||[], map={};
     DB.projects.forEach(function(p){ p.entries.forEach(function(e){ map[e.id]={e:e,p:p}; }); });
     rows.forEach(function(r){
+      if((DB.delIds||[]).map(String).indexOf(String(r.id))>=0) return;   // 本机删过的，不再拉回来
       var e={id:r.id,date:String(r.date).slice(0,10),kind:r.kind,amount:+r.amount||0,category:r.category||'',sub:r.sub||'',payer:r.payer||'',status:r.status||'',note:r.note||'',createdAt:Date.parse(r.created_at||r.updated_at||Date.now()),updatedAt:Date.parse(r.updated_at||Date.now())};
       var pid=r.project_id||'', hit=map[e.id];
       if(hit){ if(e.updatedAt>hit.e.updatedAt) Object.assign(hit.e,e); }
@@ -405,9 +409,15 @@ function syncNow(manual){
     } else if(remote&&remote.hotelRate!==undefined){
       DB.settings=Object.assign(DB.settings,remote); if(remote.revenue) DB.revenue=Object.assign(DB.revenue,remote.revenue); if(remote.daily) DB.daily=Object.assign(DB.daily,remote.daily);
     }
+    if((DB.delIds||[]).length){
+      DB.entries=DB.entries.filter(function(e){ return (DB.delIds||[]).map(String).indexOf(String(e.id))<0; });
+      var ids=DB.delIds.slice(-30);
+      ids.forEach(function(di){ rest('DELETE','/rest/v1/entries?id=eq.'+encodeURIComponent(di)).catch(function(){}); });
+    }
     saveDB();
     var push=[];
-    if(DB.entries.length) push.push(rest('POST','/rest/v1/entries?on_conflict=id',DB.entries.map(function(e){
+    var liveEntries=DB.entries.filter(function(e){ return (DB.delIds||[]).map(String).indexOf(String(e.id))<0; });
+    if(liveEntries.length) push.push(rest('POST','/rest/v1/entries?on_conflict=id',liveEntries.map(function(e){
       return {id:e.id,user_id:DB.cloud.uid,project_id:cur().id,date:e.date,kind:e.kind,amount:+e.amount||0,category:e.category||'',sub:e.sub||'',payer:e.payer||'',status:e.status||'',note:e.note||'',updated_at:new Date(e.updatedAt||Date.now()).toISOString()};
     }),{'Prefer':'resolution=merge-duplicates,return=minimal'}));
     push.push(pushSettings());
@@ -441,6 +451,20 @@ function pushEntry(e){
     .catch(function(err){ syncStatus('err','这笔没传上去：'+err.message); });
 }
 function delRemote(id){ if(cloudOn()) rest('DELETE','/rest/v1/entries?id=eq.'+encodeURIComponent(id)).catch(function(){}); }
+function delEntry(id){
+  if(!id) return false;
+  var before=DB.entries.length;
+  DB.entries=DB.entries.filter(function(x){ return String(x.id)!==String(id); });
+  if(DB.entries.length===before) return false;
+  DB.delIds=DB.delIds||[]; if(DB.delIds.indexOf(String(id))<0) DB.delIds.push(String(id));
+  saveDB();
+  if(cloudOn()){
+    rest('DELETE','/rest/v1/entries?id=eq.'+encodeURIComponent(id)).catch(function(err){
+      syncStatus('err','已在本机删除，云端没删掉（下次同步会重试）：'+err.message);
+    });
+  }
+  return true;
+}
 
 /* ---------- 渲染骨架 ---------- */
 function renderTabs(){
@@ -1148,7 +1172,8 @@ function vReg(){
         html+='<div class="list-item" data-id="'+e.id+'"><div><div class="t">'+esc(e.sub||e.category)+
           (e.status==='未付'?'<span class="tag gray">未付</span>':'')+'</div>'+
           '<div class="note">'+esc(e.category)+(e.category==='合伙人分配'?'（利润分配，不计支出）':'')+(e.payer?(' · '+esc(e.payer)):'')+(e.note?(' · '+esc(e.note)):'')+'</div></div>'+
-          '<div class="m money out">-'+money(Math.abs(e.amount))+'</div></div>';
+          '<div class="m money out">-'+money(Math.abs(e.amount))+'</div>'+
+          '<button class="delx" type="button" data-del="'+esc(String(e.id))+'">×</button></div>';
       });
     });
     html+='<div class="helptip">点条目可修改或删除。</div>';
@@ -1383,9 +1408,11 @@ function bind(){
   if(q('btnCancel')) q('btnCancel').onclick=function(){ state.editing=null; state.view='reg'; location.hash='#/reg'; render(); };
   if(q('btnDel')) q('btnDel').onclick=function(){
     if(!confirm('删除这一笔？删除后云端同步也会删掉')) return;
-    var id=state.editing.id;
-    DB.entries=DB.entries.filter(function(x){ return x.id!==id; });
-    delRemote(id); saveDB(); state.editing=null; state.view='reg'; location.hash='#/reg'; render();
+    var id=state.editing&&state.editing.id;
+    var ok=delEntry(id);
+    state.editing=null; state.savedTip=ok?'已删除这一笔。':null;
+    state.view='reg'; location.hash='#/reg'; render();
+    if(!ok) alert('这笔没删掉，可能已经不在了，刷新一下看看。');
   };
   if(q('selMonth')) q('selMonth').onchange=function(){ state.month=q('selMonth').value; render(); };
 
@@ -1396,6 +1423,16 @@ function bind(){
       if(!e) return;
       state.editing=Object.assign({},e); state.jumpEdit=true;
       state.view='add'; location.hash='#/add'; render();
+    };
+  });
+
+  document.querySelectorAll('[data-del]').forEach(function(b){
+    b.onclick=function(ev){
+      if(ev&&ev.stopPropagation) ev.stopPropagation();
+      var id=b.getAttribute('data-del');
+      if(!confirm('删除这一笔支出？')) return;
+      var ok=delEntry(id);
+      if(ok){ render(); } else { alert('这笔没删掉，可能已经不在了。'); }
     };
   });
 
